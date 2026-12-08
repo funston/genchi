@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Anton&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<title>Genchi genbutsu 現地現物</title>
+<title>Genchi</title>
 <style>
 :root{--bg:#0b0b0c;--panel:#141416;--line:#26262a;--text:#ececec;--dim:#8b8f98;--faint:#5a5e66;
   --human:#3ddc97;--agent:#a58bff;--bot:#6b7280;--ok:#3ddc97;--bad:#ff5a5a;--warn:#f0a63a}
@@ -315,7 +315,7 @@ body.neon *{scrollbar-color:#ff4fa3 transparent}
 <nav class="lc-rail"><div class="lc-elbow"></div><button class="lc-btn" style="background:var(--per)" data-view="attention"><span>00-001</span>Attention</button><button class="lc-btn" style="background:var(--rust)" data-view="andon"><span>00-000</span>Alerts</button><button class="lc-btn" style="background:var(--sky)" data-go="sec-flow"><span>01-047</span>PR flow</button><button class="lc-btn" style="background:var(--o)" data-go="sec-projects"><span>02-094</span>Projects</button><button class="lc-btn" style="background:var(--peach)" data-go="sec-verify"><span>03-141</span>Verification</button><button class="lc-btn" style="background:var(--tan)" data-go="sec-repos"><span>04-188</span>Repos</button><button class="lc-btn" style="background:var(--per)" data-go="sec-people"><span>05-235</span>People</button><button class="lc-btn" style="background:var(--lav)" data-go="sec-linear"><span>06-282</span>Linear</button><button class="lc-btn" style="background:var(--rust)" data-go="sec-slack"><span>07-329</span>Slack</button><button class="lc-btn" style="background:var(--sky)" data-go="sec-activity"><span>08-376</span>Activity</button><div class="lc-fill"></div></nav>
 <main class="lc-main">
 <div class="lc-top"><div class="lc-bar"><div class="seg" style="width:60px"></div><div class="seg grow"></div>
-<h1><span id="brand">Genchi genbutsu</span> <span class="jp" id="brandJp">現地現物</span> <span class="tag" id="brandTag">go and see for yourself</span></h1><div class="cap"></div><span class="theme-label" style="margin-left:auto">View:</span><div class="themes views"><button data-view="observe">Observe</button><button data-view="attention">Attention</button><button data-view="andon">Alerts</button></div><span class="theme-label" style="margin-left:12px">Theme:</span><div class="themes"><button data-theme="mint">Mint</button><button data-theme="console">Console</button><button data-theme="neon">Neon</button></div><button class="help-btn" id="helpBtn" aria-label="About this board" title="About this board">?</button></div>
+<h1><span id="brand">Genchi</span> <span class="jp" id="brandJp"></span> <span class="tag" id="brandTag">go and see for yourself</span></h1><div class="cap"></div><span class="theme-label" style="margin-left:auto">View:</span><div class="themes views"><button data-view="observe">Observe</button><button data-view="attention">Attention</button><button data-view="andon">Alerts</button></div><span class="theme-label" style="margin-left:12px">Theme:</span><div class="themes"><button data-theme="mint">Mint</button><button data-theme="console">Console</button><button data-theme="neon">Neon</button></div><button class="help-btn" id="helpBtn" aria-label="About this board" title="About this board">?</button></div>
 <p id="meta"></p><p id="demoNote" hidden>Demo: the musicians are real, everything they do here is made up. Any resemblance to actual recording sessions is a coincidence.</p></div>
 
 <dialog id="help" class="dlg" aria-labelledby="helpTitle">
@@ -456,7 +456,7 @@ function columns(cols, colors, unit = 'merged', w = 268, h = 44) {
   const max = Math.max(1, ...cols.map(sum)), bw = w / cols.length;
   const day = i => new Date(W.start + i * DAY).toISOString().slice(5, 10);
   return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` + cols.map((c, i) => {
-    let y = h; return `<g><title>${day(i)}: ${sum(c)} ${unit}</title><rect x="${i * bw}" y="0" width="${bw}" height="${h}" fill="transparent"/>` +
+    let y = h; return `<g><title>Genchi</title><rect x="${i * bw}" y="0" width="${bw}" height="${h}" fill="transparent"/>` +
       c.map((n, k) => { if (!n) return ''; const bh = n / max * (h - 2); y -= bh;
         return `<rect x="${i * bw + 1}" y="${y}" width="${Math.max(1, bw - 2)}" height="${bh}" fill="${colors[k]}"/>`; }).join('') + '</g>';
   }).join('') + `<line x1="0" x2="${w}" y1="${h - .5}" y2="${h - .5}" stroke="#2e2e33"/></svg>`;
@@ -517,7 +517,7 @@ function lineChart(el, legendEl, series, w = 420, h = 160) {
     <text x="28" y="${h - 3}" fill="#8b8f98" font-size="10">${day(0)}</text>
     <text x="${w - 8}" y="${h - 3}" text-anchor="end" fill="#8b8f98" font-size="10">${day(n - 1)}</text>
     ${series.map(([, c, v]) => `<polyline points="${v.map((d, i) => x(i).toFixed(1) + ',' + y(d).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}
-    ${Array.from({length: n}, (_, i) => `<rect x="${x(i) - (w - 36) / n / 2}" y="0" width="${(w - 36) / n}" height="${h - 18}" fill="transparent"><title>${day(i)}\n${series.map(s => s[0] + ': ' + s[2][i]).join('\n')}</title></rect>`).join('')}
+    ${Array.from({length: n}, (_, i) => `<rect x="${x(i) - (w - 36) / n / 2}" y="0" width="${(w - 36) / n}" height="${h - 18}" fill="transparent"><title>Genchi</title></rect>`).join('')}
   </svg>`;
 }
 
@@ -529,7 +529,7 @@ function heatmap(el, rows, color = '#e24d8b', w = 560) {
   el.innerHTML = `<svg viewBox="0 0 ${w} ${rows.length * rh + 16}" width="100%">` + rows.map((r, j) =>
     `<text x="${lab - 6}" y="${j * rh + 11}" text-anchor="end" fill="#ececec" font-size="10">${esc(short(r.label, 19))}</text>` +
     r.vals.map((v, i) => `<rect x="${lab + i * cw + .5}" y="${j * rh + 1}" width="${cw - 1}" height="${rh - 2}" rx="2"
-      fill="${v ? color : '#ffffff'}" fill-opacity="${v ? .18 + .82 * Math.sqrt(v / max) : .04}"><title>${esc(r.label)} · ${day(i)}: ${v}</title></rect>`).join('')).join('') +
+      fill="${v ? color : '#ffffff'}" fill-opacity="${v ? .18 + .82 * Math.sqrt(v / max) : .04}"><title>Genchi</title></rect>`).join('')).join('') +
     `<text x="${lab}" y="${rows.length * rh + 12}" fill="#8b8f98" font-size="10">${day(0)}</text>
      <text x="${w}" y="${rows.length * rh + 12}" text-anchor="end" fill="#8b8f98" font-size="10">${day(n - 1)}</text></svg>`;
 }
