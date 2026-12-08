@@ -11,13 +11,14 @@ Agents write code faster than people can check it. Genchi reads GitHub, Linear a
 *Genchi genbutsu* (現地現物) is Toyota's "go and see for yourself".
 
 ![The Observe view, with demo data](docs/observe.png)
-![The Attention view, with demo data](docs/attention.png)
+![The Attention view in the neon theme, with demo data](docs/attention.png)
 
 ## Try the demo
 
-**[Open the live demo](https://funston.github.io/genchi/)**, or run it yourself. It needs Python 3.9 or later. Nothing to install, no accounts.
+**[Open the live demo](https://funston.github.io/genchi/)**, or run it yourself. It needs Elixir 1.18 or later, and no accounts.
 
-    python3 demo.py
+    mix deps.get
+    mix genchi.demo
 
 Open http://localhost:8766/. The team is made of rock musicians, the repos are albums and the pull requests are tracks.
 Each run is random; `--seed 6` gives nearly the same one each time. Demo data stays in `demo/`.
@@ -36,14 +37,13 @@ Each run is random; `--seed 6` gives nearly the same one each time. Demo data st
    | `LINEAR_API_KEY` | a personal API key with read access |
    | `SLACK_BOT_TOKEN` | a bot with `channels:read`, `channels:history` and `users:read` (public channels only; add the bot to the ones you want read) |
 
-3. Collect, then serve:
+3. Start it:
 
-       python3 collect.py
-       python3 serve.py
+       mix deps.get
+       mix genchi.server
 
-   Open http://localhost:8765/. Run `collect.py` on a schedule to stay current, for example hourly from cron:
-
-       7 * * * * cd /path/to/genchi && python3 collect.py
+   Open http://localhost:8765/. It collects at once, then every hour. To collect just once, without serving, run
+   `mix genchi.collect`.
 
 **There is no login.** Anyone who can reach the port can read the board, including Slack excerpts, and save milestones.
 By default only your own machine can. To share it on a private network, set `"server": {"host": "::"}`.
@@ -60,6 +60,7 @@ else replaces. A misspelled setting is an error. `config.json`, `.env` and `data
 | `github.org` | the organization or user to watch |
 | `github.web`, `github.api` | for GitHub Enterprise: `https://host` and `https://host/api/v3` |
 | `linear.team_keys` | issue prefixes, such as `["ENG"]`; found automatically if empty |
+| `collect_minutes` | how often the server collects; 0 for never |
 | `window_days` | how far back the board looks |
 | `active_days` | hide repos with no commit in this many days |
 | `ask_days` | drop Slack mentions and unchecked agent commits older than this from Attention |
@@ -75,12 +76,13 @@ else replaces. A misspelled setting is an error. `config.json`, `.env` and `data
 
 ## How it works
 
-`collect.py` adds events to a SQLite file and exports `data.json`. `serve.py` serves `board.html`, a single page that
-draws everything from that file. The Python uses only the standard library; the page loads D3 and fonts from public CDNs.
+One supervised Elixir app. `Genchi.Collector` reads GitHub, Linear and Slack in parallel into a SQLite file of events,
+and `Genchi.Export` turns that into `data.json`. `Genchi.Web` serves `board.html`, a single page that draws everything
+from that file and loads D3 and fonts from public CDNs.
 
 ## Tests
 
-    python3 -m unittest
+    mix test
 
 ## License
 

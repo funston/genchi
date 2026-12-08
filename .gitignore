@@ -4,6 +4,7 @@ config.json
 data/
 demo/
 
-__pycache__/
+_build/
+deps/
 ._*
 .DS_Store

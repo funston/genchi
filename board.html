@@ -766,7 +766,7 @@ function renderVerdicts() {
   document.querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => { const v = now[+b.dataset.undo];
     const err = await sendVerdict({key: v.key, ref: v.ref, sha: v.sha, verdict: 'unknown', evidence: 'undone', by: localStorage.getItem('genchi-me') || 'unknown'}); if (err) alert(err); });
 }
-// ---- milestones: kept in milestones.json, edited from the board, saved through serve.py
+// ---- milestones: kept in milestones.json, edited from the board, saved through Genchi.Web
 let MS = {rev: 0, milestones: []};
 const kwRe = w => new RegExp('(?<![\\w-])' + w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])');
 // does ask `a` feed milestone `m`? its repo, its Linear project, or a whole-word keyword in its title

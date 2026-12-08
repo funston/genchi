@@ -1,0 +1,343 @@
+{
+ "bands": [
+  {
+   "members": [
+    "John Lennon",
+    "Paul McCartney",
+    "George Harrison",
+    "Ringo Starr"
+   ],
+   "albums": [
+    {
+     "repo": "abbey-road",
+     "title": "Abbey Road",
+     "tracks": [
+      "Come Together",
+      "Something",
+      "Maxwell's Silver Hammer",
+      "Oh! Darling",
+      "Octopus's Garden",
+      "Here Comes the Sun",
+      "Because",
+      "Polythene Pam",
+      "Golden Slumbers",
+      "Carry That Weight",
+      "The End"
+     ]
+    },
+    {
+     "repo": "revolver",
+     "title": "Revolver",
+     "tracks": [
+      "Taxman",
+      "Eleanor Rigby",
+      "I'm Only Sleeping",
+      "Love You To",
+      "Yellow Submarine",
+      "She Said She Said",
+      "And Your Bird Can Sing",
+      "For No One",
+      "Doctor Robert",
+      "Tomorrow Never Knows"
+     ]
+    }
+   ]
+  },
+  {
+   "members": [
+    "Pete Townshend",
+    "Roger Daltrey",
+    "John Entwistle",
+    "Keith Moon"
+   ],
+   "albums": [
+    {
+     "repo": "whos-next",
+     "title": "Who's Next",
+     "tracks": [
+      "Baba O'Riley",
+      "Bargain",
+      "Love Ain't for Keeping",
+      "My Wife",
+      "The Song Is Over",
+      "Going Mobile",
+      "Behind Blue Eyes",
+      "Won't Get Fooled Again"
+     ]
+    },
+    {
+     "repo": "quadrophenia",
+     "title": "Quadrophenia",
+     "tracks": [
+      "The Real Me",
+      "Cut My Hair",
+      "The Punk and the Godfather",
+      "I'm One",
+      "5:15",
+      "Sea and Sand",
+      "Bell Boy",
+      "Doctor Jimmy",
+      "The Rock",
+      "Love, Reign o'er Me"
+     ]
+    }
+   ]
+  },
+  {
+   "members": [
+    "Robert Fripp",
+    "Adrian Belew",
+    "Bill Bruford",
+    "Tony Levin"
+   ],
+   "albums": [
+    {
+     "repo": "crimson-king",
+     "title": "In the Court of the Crimson King",
+     "tracks": [
+      "21st Century Schizoid Man",
+      "I Talk to the Wind",
+      "Epitaph",
+      "Moonchild",
+      "The Court of the Crimson King"
+     ]
+    },
+    {
+     "repo": "larks-tongues",
+     "title": "Larks' Tongues in Aspic",
+     "tracks": [
+      "Larks' Tongues in Aspic, Part One",
+      "Book of Saturday",
+      "Exiles",
+      "Easy Money",
+      "The Talking Drum"
+     ]
+    }
+   ]
+  },
+  {
+   "members": [
+    "Jimmy Page",
+    "Robert Plant",
+    "John Paul Jones",
+    "John Bonham"
+   ],
+   "albums": [
+    {
+     "repo": "led-zeppelin-iv",
+     "title": "Led Zeppelin IV",
+     "tracks": [
+      "Black Dog",
+      "Rock and Roll",
+      "The Battle of Evermore",
+      "Stairway to Heaven",
+      "Misty Mountain Hop",
+      "Four Sticks",
+      "Going to California",
+      "When the Levee Breaks"
+     ]
+    },
+    {
+     "repo": "physical-graffiti",
+     "title": "Physical Graffiti",
+     "tracks": [
+      "Custard Pie",
+      "The Rover",
+      "In My Time of Dying",
+      "Trampled Under Foot",
+      "Kashmir",
+      "In the Light",
+      "Ten Years Gone",
+      "The Wanton Song",
+      "Sick Again"
+     ]
+    }
+   ]
+  },
+  {
+   "members": [
+    "Roger Waters",
+    "David Gilmour",
+    "Richard Wright",
+    "Nick Mason"
+   ],
+   "albums": [
+    {
+     "repo": "dark-side",
+     "title": "The Dark Side of the Moon",
+     "tracks": [
+      "Speak to Me",
+      "Breathe",
+      "On the Run",
+      "Time",
+      "The Great Gig in the Sky",
+      "Money",
+      "Us and Them",
+      "Any Colour You Like",
+      "Brain Damage",
+      "Eclipse"
+     ]
+    }
+   ]
+  },
+  {
+   "members": [
+    "Stevie Nicks",
+    "Christine McVie",
+    "Lindsey Buckingham",
+    "Mick Fleetwood"
+   ],
+   "albums": [
+    {
+     "repo": "rumours",
+     "title": "Rumours",
+     "tracks": [
+      "Second Hand News",
+      "Dreams",
+      "Never Going Back Again",
+      "Don't Stop",
+      "Go Your Own Way",
+      "Songbird",
+      "The Chain",
+      "You Make Loving Fun",
+      "Gold Dust Woman"
+     ]
+    }
+   ]
+  },
+  {
+   "members": [
+    "Kate Bush",
+    "Joni Mitchell"
+   ],
+   "albums": [
+    {
+     "repo": "hounds-of-love",
+     "title": "Hounds of Love",
+     "tracks": [
+      "Running Up That Hill",
+      "Hounds of Love",
+      "The Big Sky",
+      "Mother Stands for Comfort",
+      "Cloudbusting",
+      "And Dream of Sheep",
+      "Waking the Witch",
+      "Jig of Life"
+     ]
+    },
+    {
+     "repo": "hejira",
+     "title": "Hejira",
+     "tracks": [
+      "Coyote",
+      "Amelia",
+      "Furry Sings the Blues",
+      "A Strange Boy",
+      "Hejira",
+      "Song for Sharon",
+      "Black Crow",
+      "Blue Motel Room"
+     ]
+    }
+   ]
+  }
+ ],
+ "fix": [
+  "timing drift in the bridge",
+  "the click bleeding into the overheads",
+  "a clipped fade-out",
+  "feedback when two amps share a bus",
+  "the tape running out mid-solo",
+  "a race between the drums and the bass",
+  "off-by-one in the bar count",
+  "the reverb tail leaking into the next track",
+  "the wrong key after the modulation",
+  "a null pointer in the mellotron"
+ ],
+ "do": [
+  "double-track the vocals",
+  "cache the string arrangement",
+  "split the solo into stems",
+  "move the mix to 24-track",
+  "add a backwards guitar loop",
+  "parallelize the horn section",
+  "replace the drum take",
+  "extract the riff into a library",
+  "stream the intro instead of loading it",
+  "add retries to the tape echo",
+  "upgrade the synthesizer driver",
+  "index the lyric sheets",
+  "compress the room mics",
+  "port the arrangement to mono"
+ ],
+ "why": [
+  "Listeners hear it on headphones and file a ticket every time.",
+  "It only shows up on the third chorus, so nobody noticed until mastering.",
+  "The old take worked live but not on tape.",
+  "We keep doing this by hand before every session.",
+  "The producer asked for it twice.",
+  "It blocks the mix."
+ ],
+ "proof": [
+  "Ran the full take 20 times; no drift over 2 ms.",
+  "A/B test against the old mix: 14 of 15 listeners preferred the new one.",
+  "Unit tests pass. Played it back on the monitors and on a car stereo.",
+  "Rendered both versions and diffed the waveforms; only the bridge changed.",
+  "Soak test: looped it overnight, no tape hiss above -60 dB."
+ ],
+ "commit": [
+  "retake the second verse",
+  "fix tempo",
+  "tune the low E",
+  "trim silence",
+  "address review: less cowbell",
+  "address review: more cowbell",
+  "bounce to stereo",
+  "add a test for the fade",
+  "rename tape_final_FINAL2",
+  "remove debug tambourine",
+  "handle an empty reel",
+  "raise the fader limit",
+  "revert the gong"
+ ],
+ "chat": [
+  "anyone free to look at {pr}?",
+  "the {track} build is red again",
+  "who moved the faders on {album}?",
+  "lunch?",
+  "I can hear a hum in {track}, is that us or the building",
+  "shipping {track} tonight unless someone objects",
+  "that solo is forty bars too long",
+  "my agent rewrote the bass part while I slept and it is better than mine",
+  "can we please stop pushing straight to main",
+  "tea",
+  "is {issue} still happening?",
+  "demo went great, only one amp caught fire",
+  "I need a second pair of ears on {pr}",
+  "{album} is sounding huge",
+  "reminder: label your tapes",
+  "the click track is gaslighting me"
+ ],
+ "asking": [
+  "<@{u}> can you check {pr} before we master?",
+  "<@{u}> is the {track} tempo intentional?",
+  "<@{u}> do you want to keep {issue} or drop it?",
+  "<@{u}> which take of {track} are we using?",
+  "<@{u}> your agent merged something at 4am, did you look at it?"
+ ],
+ "channels": [
+  "general",
+  "mixing-desk",
+  "tour-bus",
+  "gear",
+  "songwriting",
+  "random"
+ ],
+ "alerts": [
+  "CI failed on {album}: the drummer is not deterministic",
+  "Disk 91% full on tape-machine-2",
+  "Nightly mixdown finished in 41m",
+  "Deploy of {album} to vinyl succeeded",
+  "Amp temperature above 11"
+ ]
+}

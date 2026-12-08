@@ -11,11 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with: {python-version: '3.12'}
-      - run: python3 -m unittest
+      - uses: erlef/setup-beam@v1
+        with: {version-file: .tool-versions, version-type: strict}
+      - run: mix deps.get
+      - run: mix test
       - run: |
-          python3 demo.py --no-serve
+          mix genchi.demo --no-serve
           mkdir _site
           cp board.html _site/index.html
           cp demo/data.json demo/milestones.json demo/verdicts.json _site/

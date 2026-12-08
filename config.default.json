@@ -7,6 +7,7 @@
   "github": {"org": "", "web": "https://github.com", "api": "https://api.github.com"},
   "linear": {"team_keys": []},
 
+  "collect_minutes": 60,
   "window_days": 30,
   "active_days": 45,
   "ask_days": 14,
