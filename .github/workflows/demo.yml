@@ -1,0 +1,33 @@
+# Tests every push, then publishes the demo. Rebuilt daily, because its dates are relative to today.
+name: demo
+on:
+  push: {branches: [main]}
+  pull_request:
+  schedule: [{cron: '17 9 * * *'}]
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: '3.12'}
+      - run: python3 -m unittest
+      - run: |
+          python3 demo.py --no-serve
+          mkdir _site
+          cp board.html _site/index.html
+          cp demo/data.json demo/milestones.json demo/verdicts.json _site/
+      - uses: actions/upload-pages-artifact@v5
+        with: {path: _site}
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: {pages: write, id-token: write}
+    concurrency: pages
+    environment: {name: github-pages, url: '${{ steps.d.outputs.page_url }}'}
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v5

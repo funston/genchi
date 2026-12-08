@@ -1,0 +1,41 @@
+{
+  "title": "Genchi genbutsu 現地現物",
+  "tagline": "go and see for yourself",
+  "theme": "mint",
+  "demo": false,
+
+  "github": {"org": "", "web": "https://github.com", "api": "https://api.github.com"},
+  "linear": {"team_keys": []},
+
+  "window_days": 30,
+  "active_days": 45,
+  "ask_days": 14,
+
+  "exclude_repos": [],
+  "people": {},
+  "projects": {},
+
+  "agents": {
+    "names": ["claude", "codex", "cursor", "devin", "copilot", "gpt", "kimi"],
+    "text": [
+      "co-authored-by:[^\\n]*(claude|codex|anthropic|openai|cursor)",
+      "generated with \\[?claude",
+      "🤖 generated"
+    ]
+  },
+
+  "attention": {
+    "relevance": 2.0, "waiting": 0.6, "checks_failing": 0.7, "agent_wrote": 0.3, "unchecked_commits": 0.3, "milestone": 1.5,
+    "own_pr": 1.0, "peer_pr": 0.5, "agent_commits": 0.9, "slack_mention": 0.9, "issue_started": 0.8, "issue_unstarted": 0.4
+  },
+
+  "standards": {
+    "unchecked_merge_pct": 10,
+    "direct_to_main": 0,
+    "open_no_review_hours": 24,
+    "stale_wip_days": 14,
+    "done_without_pr_pct": 10
+  },
+
+  "server": {"host": "127.0.0.1", "port": 8765}
+}

@@ -1,0 +1,9 @@
+# yours: settings, tokens, collected data
+config.json
+.env
+data/
+demo/
+
+__pycache__/
+._*
+.DS_Store

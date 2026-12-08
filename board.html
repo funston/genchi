@@ -1,0 +1,1359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Anton&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Genchi genbutsu 現地現物</title>
+<style>
+:root{--bg:#0b0b0c;--panel:#141416;--line:#26262a;--text:#ececec;--dim:#8b8f98;--faint:#5a5e66;
+  --human:#3ddc97;--agent:#a58bff;--bot:#6b7280;--ok:#3ddc97;--bad:#ff5a5a;--warn:#f0a63a}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif;padding:24px;max-width:1400px;margin:auto}
+h1{font-size:18px;font-weight:600}
+h2{font-size:12px;letter-spacing:.12em;color:var(--dim);font-weight:500;margin:32px 0 10px;text-transform:uppercase}
+.sub{color:var(--dim);font-size:13px}
+.mono{font-family:ui-monospace,monospace;font-size:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;min-width:150px;flex:1}
+.stat b{display:block;font-size:24px;font-weight:600}
+.stat span{color:var(--dim);font-size:12px}
+.grid{display:grid;grid-template-columns:140px 1fr 1fr;gap:8px;max-width:900px}
+.grid .h{color:var(--dim);font-size:12px;align-self:end;padding:4px}
+.cell{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.cell:hover,.cell.sel{border-color:var(--dim)}
+.cell b{font-size:28px;font-weight:600;display:block}
+.cell.red{border-color:#ff5a5a66}.cell.red b{color:var(--bad)}
+.cell.green b{color:var(--ok)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:500;font-size:12px;cursor:pointer;user-select:none}
+tr:last-child td{border-bottom:none}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+a{color:var(--text);text-decoration:none}a:hover{text-decoration:underline}
+.human{color:var(--human)}.agent{color:var(--agent)}.bot,.system,.unknown{color:var(--bot)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.bar{display:flex;height:6px;border-radius:3px;overflow:hidden;background:#ffffff10;min-width:120px}
+.bar i{display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.scroll{max-height:460px;overflow:auto;border-radius:8px}
+@media(max-width:900px){.two{grid-template-columns:1fr}.grid{grid-template-columns:90px 1fr 1fr}}
+.selrow td{background:#1f1f25}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:2px}
+.tile .k{color:var(--dim);font-size:12px}
+.tile b{font-size:26px;font-weight:600;line-height:1.2}.tile b small{font-size:13px;color:var(--dim);font-weight:400}
+.tile .chg{color:var(--faint);font-size:11px}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.flow .st{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;min-width:170px}
+.flow .st b{display:block;font-size:22px;font-weight:600}.flow .st span{color:var(--dim);font-size:12px}
+.flow .arr{display:flex;flex-direction:column;justify-content:center;align-items:center;padding:0 14px;color:var(--dim);font-size:12px;min-width:120px}
+.flow .arr b{color:var(--text);font-size:18px;font-weight:600}
+.flow .arr i{font-style:normal;color:var(--faint)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:8px}
+.pcard:hover{border-color:var(--dim)}.pcard.sel{border-color:var(--text)}
+.pcard.none{border-style:dashed}
+.pcard .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pcard .ph b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pcard .ph span{white-space:nowrap;flex-shrink:0}
+.pcard .pm{display:flex;gap:16px;font-size:12px;color:var(--dim)}
+.pcard .pm b{display:block;font-size:20px;color:var(--text);font-weight:600}
+.pcard .pm .bad b{color:var(--bad)}
+.pcard .pm{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:11px;white-space:nowrap}
+.pcard .pm small{display:block;color:var(--faint);font-size:10px}
+.pcard .share{display:flex;gap:2px;height:6px}.pcard .share i{display:block;height:100%}
+.pcard .share i:first-child{border-radius:3px 0 0 3px}.pcard .share i:last-child{border-radius:0 3px 3px 0}
+.pcard .pf{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--dim)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:1100px){.three{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;min-width:0}
+.ptitle{font-size:13px;font-weight:600;margin-bottom:8px}
+.hbars.small{grid-template-columns:110px 1fr 36px;gap:5px 8px}
+.hbars.small .lbl{font-size:12px}
+.blist{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--dim)}
+.bitem{cursor:pointer;white-space:nowrap}.bitem:hover{color:var(--text)}
+.bitem b{color:var(--text);font-weight:600}
+.bitem i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.chip{background:#ffffff10;border-radius:10px;padding:1px 8px;color:var(--text);font-size:11px}
+.hbars{display:grid;grid-template-columns:180px 1fr 70px;gap:6px 12px;align-items:center;max-width:1100px}
+.hbars .lbl{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;cursor:pointer}
+.hbars .val{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+.hbars .track{display:flex;gap:2px;height:14px;cursor:pointer}
+.hbars .track i{display:block;height:100%;min-width:2px}
+.hbars .track i:first-child{border-radius:4px 0 0 4px}.hbars .track i:last-child{border-radius:0 4px 4px 0}
+.hbars .track i:only-child{border-radius:4px}
+.hbars .row-sel .lbl{font-weight:600}
+.hbars .track:hover{filter:brightness(1.2)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-bottom:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tip{position:fixed;z-index:9;pointer-events:none;background:#202024;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.6;box-shadow:0 4px 16px #0008}
+.tip b{font-weight:600}
+
+
+/* native controls (scrollbars, <details> markers, dialog) follow the dark page in both themes */
+:root{color-scheme:dark}
+*{scrollbar-color:#3a3a42 transparent}
+body.console *{scrollbar-color:var(--o) #000}
+/* ===== default theme: plain left nav (same rail markup as the console frame) ===== */
+body:not(.console){display:grid;grid-template-columns:170px minmax(0,1fr);column-gap:24px;max-width:1640px}
+body:not(.console) .lc-rail{position:sticky;top:0;height:100vh;padding-top:8px;display:flex;flex-direction:column;gap:2px;align-self:start}
+body:not(.console) .lc-elbow,body:not(.console) .lc-fill{display:none}
+body:not(.console) .lc-btn{background:none!important;border:0;color:var(--dim);font:500 13px system-ui,sans-serif;text-align:left;padding:8px 12px;border-radius:6px;cursor:pointer}
+body:not(.console) .lc-btn span{display:none}
+body:not(.console) .lc-btn:hover{color:var(--text);background:#ffffff0a!important}
+body:not(.console) .lc-btn.on{color:var(--text);background:#ffffff14!important;box-shadow:inset 3px 0 0 #3ddc97}
+body:not(.console) .lc-btn[data-view="andon"]{color:#ff8a8a;margin-bottom:8px}
+body:not(.console) .lc-main{min-width:0}
+.lc-top{margin-bottom:8px}
+.lc-bar{display:flex;align-items:center;gap:12px}
+.lc-bar .seg,.lc-bar .cap{display:none}
+.lc-bar h1 .jp{color:var(--dim);font-weight:400}.lc-bar h1 .tag{color:var(--dim);font-weight:400;font-size:13px}
+.theme-label{margin-left:12px;color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+body.console .theme-label{margin-left:8px;color:var(--lav);font-size:15px}
+.themes{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex-shrink:0}
+.themes button{background:none;border:0;color:var(--dim);font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;text-transform:uppercase;letter-spacing:.06em}
+.themes button.on{background:#ffffff18;color:var(--text)}
+body.console .lc-bar .seg,body.console .lc-bar .cap{display:block}
+body.console .themes{border:0;gap:4px;margin-left:8px}
+body.console .themes button{height:30px;color:#000;font-weight:600;font-family:'Antonio',sans-serif;background:var(--per);border-radius:0}
+body.console .themes button:first-child{border-radius:15px 0 0 15px}
+body.console .themes button:last-child{border-radius:0 15px 15px 0}
+body.console .themes button.on{background:var(--o)}
+
+.attn-ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.ms{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.ms .g{font-size:16px;font-weight:600}.ms .nums{display:flex;gap:18px;flex-wrap:wrap}.ms .nums b{font-size:20px;font-weight:600;display:block}.ms .nums span{color:var(--dim);font-size:12px}
+.heads{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.head{display:grid;grid-template-columns:170px 40px 1fr;gap:10px;align-items:center;background:none;border:1px solid transparent;border-radius:6px;padding:3px 6px;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.head:hover{border-color:var(--line)}.head.sel{border-color:var(--dim);background:var(--panel)}
+.head .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.head .c{color:var(--dim);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.strip{display:flex;height:22px;gap:2px}
+.tok{display:block;border:0;padding:0;cursor:pointer;height:100%;border-radius:3px;min-width:3px;position:relative;font:600 10px/22px system-ui;color:#0b0b0c;text-align:center;overflow:hidden}
+.tok.ms1{box-shadow:inset 0 -4px 0 #ffffffd0}
+.tok.next{outline:2px solid var(--text);outline-offset:1px}
+.tok:hover{filter:brightness(1.3);outline:2px solid var(--text)}
+.src-commit{background:#b07cd8}.src-slack{background:#2a9d8f}.src-pr{background:#6c8cff}.src-linear{background:#e07a5f}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 12px;vertical-align:-1px}
+.next-card{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--dim);border-radius:8px;padding:14px 18px;margin:12px 0}
+.next-card .v{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.1em}.next-card .t{font-size:16px;margin:4px 0}
+.wbar{display:inline-block;height:8px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.attn-ctl{display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:var(--dim);font-size:13px}
+.ms-new{border-style:dashed;cursor:pointer;color:var(--text);font:inherit;font-size:15px;text-align:left;align-items:flex-start;justify-content:center;min-height:120px}
+.ms-new:hover{border-color:var(--dim)}
+.mbar{position:relative;height:8px;border-radius:4px;background:#ffffff14;margin-top:4px}.mbar i{display:block;height:100%;border-radius:4px;background:var(--ok)}
+.mbar b{position:absolute;top:-3px;width:2px;height:14px;background:var(--text)}
+#msForm .f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim);margin-top:10px}
+#msForm input:not([type=checkbox]),#msForm select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;font-size:14px}
+#msForm .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}#msForm .f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.msx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 12px;max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px}
+.vd{font:600 10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;border-radius:4px;color:var(--dim);background:#ffffff12}
+.vd.verified{color:var(--ok);background:#00d9a318}.vd.broken{color:var(--bad);background:#ff444418}
+.quote{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:13px;max-height:180px;overflow:auto;background:var(--bg)}
+#vForm textarea,#vForm select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;font-size:13px}#vForm textarea{width:100%}
+.trace{max-height:260px;overflow:auto;padding-left:20px;background:linear-gradient(var(--line),var(--line)) 5px 0/1px 100% no-repeat local}
+.ev.human,.ev.agent,.ev.bot,.ev.system,.ev.unknown{color:var(--text)}.ev{position:relative;padding:4px 0;font-size:13px;overflow-wrap:anywhere}.ev .sub{font-size:11px}
+.ev::before{content:'';position:absolute;left:-18px;top:10px;width:7px;height:7px;border-radius:50%;background:var(--bot)}
+.ev.human::before{background:var(--human)}.ev.agent::before{background:var(--agent)}
+#demoNote{margin-top:6px;padding:5px 12px;border:1px dashed var(--warn);border-radius:6px;color:var(--warn);font-size:12px;overflow-wrap:anywhere}
+body.no-slack [data-drill=t4],body.no-linear .lin{display:none}
+#focusBar{position:sticky;top:0;z-index:18;display:flex;align-items:center;gap:10px;padding:8px 12px;margin:8px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--dim);font-size:13px}
+#focusBar select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit;font-weight:600;max-width:50vw}
+#focusBar.on{border-color:var(--hi);box-shadow:inset 4px 0 0 var(--hi)}#focusBar.on select{color:var(--hi);font-size:16px}
+body{--hi:#00d9a3}body.console{--hi:#ff9900}body.neon{--hi:#ff4fa3}
+body.console #focusBar{top:70px}
+.fname{color:var(--hi)}.fname:not(:empty)::before{content:'· '}
+#view-observe.focused #tiles .tile,#view-observe.focused #flow .st{border-color:var(--hi)!important}
+#view-observe.focused #tiles{border-color:var(--hi)}
+#view-observe.focused .pcard.sel{box-shadow:0 0 0 2px var(--hi)}
+.flash{animation:flash .9s ease-out}@keyframes flash{from{background-color:var(--hi)}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+button.tile,button.st,button.arr{font:inherit;color:inherit;text-align:left;cursor:pointer}.flow button.arr{background:none;border:0;text-align:center}
+button.tile:hover,button.st:hover,button.arr:hover,.ptitle[role]:hover{filter:brightness(1.35)}
+.tile .k::after,.ptitle[role]::after{content:' ›';color:var(--hi)}.ptitle[role]{cursor:pointer}
+#drillDlg{max-width:1150px}#drillDlg .drill-scroll{max-height:60vh;overflow:auto;margin-top:12px}#drillDlg th{position:sticky;top:0;background:var(--panel)}
+#drillDlg table{overflow:visible}#drillChips .act.on{border-color:var(--hi);color:var(--hi)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.act{background:none;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;text-decoration:none!important}
+.act:hover{border-color:var(--dim)}.act.primary{background:var(--text);color:var(--bg);border-color:var(--text)}
+body.console .act{border-radius:14px;border-color:var(--o)}body.console .act.primary{background:var(--o);color:#000}
+.andon{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+.acard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.acard .top{display:flex;align-items:center;gap:10px}
+.lamp{width:14px;height:14px;border-radius:50%;flex-shrink:0}
+.lamp.red{background:#ff5a5a;animation:andon 1.4s ease-in-out infinite}
+.lamp.amber{background:#f0a63a}.lamp.green{background:#3ddc97}
+@keyframes andon{0%,100%{box-shadow:0 0 0 0 #ff5a5a00}50%{box-shadow:0 0 14px 4px #ff5a5a99}}
+@media(prefers-reduced-motion:reduce){.lamp.red{animation:none}}
+.acard .t{font-weight:600;font-size:15px}
+.acard .state{margin-left:auto;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.acard .nums{display:flex;gap:20px;align-items:baseline}
+.acard .nums b{font-size:26px;font-weight:700}.acard .nums span{color:var(--dim);font-size:12px}
+.acard .cm{font-size:13px;color:var(--text)}.acard .cm::before{content:'Countermeasure: ';color:var(--dim)}
+.acard .items{max-height:260px;overflow:auto;font-size:12px}
+.acard .items table td,.acard .items table th{padding:4px 8px}
+body.console .acard{background:var(--panel)!important;border:0!important;border-left:10px solid var(--rust)!important;border-radius:22px 4px 4px 22px!important}
+body.console .acard.green{border-left-color:#3ddc97!important}body.console .acard.amber{border-left-color:var(--o)!important}
+body.console .acard .t{font-family:'Antonio',sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--peach);font-size:17px}
+
+.help-btn{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--dim);font:600 14px system-ui,sans-serif;cursor:pointer;margin-left:12px;flex-shrink:0}
+.help-btn:hover{color:var(--text);border-color:var(--dim)}
+.dlg{margin:auto;max-width:620px;width:calc(100% - 40px);background:#141416;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:20px 24px;line-height:1.6}
+.dlg::backdrop{background:#000a}
+.dlg p{margin-top:12px;font-size:14px}
+.help-head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px}
+.help-x{background:none;border:0;color:var(--dim);font-size:16px;cursor:pointer}.help-x:hover{color:var(--text)}
+body.console .help-btn{width:30px;height:30px;border:0;background:var(--rust);color:#000;font:700 17px 'Antonio',sans-serif;margin-left:8px}
+body.console .dlg{background:#000;border:0;border-left:12px solid var(--o);border-radius:26px 6px 6px 26px;font-family:'Antonio',sans-serif;letter-spacing:.03em;font-size:15px}
+body.console .dlg .help-head b{color:var(--o);text-transform:uppercase;letter-spacing:.08em;font-size:19px}
+body.console .dlg p b{color:var(--peach)}
+/* ===== console theme: black field, rounded elbow frame, pill section bars, condensed caps ===== */
+body.console{--o:#ff9900;--peach:#ffcc99;--lav:#cc99cc;--per:#9999ff;--sky:#99ccff;--tan:#ffcc66;--rust:#cc6666;
+  --bg:#000;--panel:#07070c;--line:#1e1b2a;--text:#ffe4c8;--dim:#c9a27c;--faint:#7d6852}
+body.console{font-family:'Antonio',system-ui,sans-serif;letter-spacing:.02em;max-width:none;margin:0;padding:0;
+  display:grid;grid-template-columns:150px 1fr;column-gap:14px}
+body.console .lc-rail{position:sticky;top:0;height:100vh;padding:12px 0 12px 12px;display:flex;flex-direction:column;gap:5px;z-index:20;background:#000}
+body.console .lc-elbow{height:96px;background:var(--o);border-radius:58px 0 0 0;position:relative;flex-shrink:0}
+body.console .lc-elbow::after{content:'';position:absolute;right:-30px;top:0;width:30px;height:30px;background:var(--o)}
+body.console .lc-elbow::before{content:'';position:absolute;right:-30px;top:30px;width:30px;height:30px;
+  background:radial-gradient(circle at 100% 100%,transparent 29px,var(--o) 30px)}
+body.console .lc-btn{height:46px;flex-shrink:0;border:0;color:#000;font:600 15px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  display:flex;align-items:flex-end;justify-content:flex-end;padding:0 10px 5px;cursor:pointer;text-align:right}
+body.console .lc-btn:hover{filter:brightness(1.2)}
+body.console .lc-btn.on{box-shadow:none;filter:brightness(1.25);outline:3px solid #fff;outline-offset:-3px}
+body.console .lc-btn span{font-size:11px;opacity:.6;margin-right:auto;align-self:flex-start;padding-top:5px}
+body.console .lc-fill{flex:1;background:var(--lav);border-radius:0 0 0 30px;min-height:20px}
+body.console .lc-main{min-width:0;padding:12px 24px 60px 0}
+body.console .lc-top{position:sticky;top:0;z-index:19;background:#000;padding-top:12px;margin-top:-12px;margin-bottom:14px}
+body.console .lc-bar{display:flex;align-items:center;gap:8px;height:30px}
+body.console .lc-bar .seg{height:30px;background:var(--o)}
+body.console .lc-bar .seg.grow{flex:1}
+body.console .lc-bar .cap{width:30px;height:30px;background:var(--o);border-radius:0 15px 15px 0}
+body.console .lc-bar h1{font:700 30px 'Antonio',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--o);white-space:nowrap;margin:0 4px;line-height:30px}
+body.console .lc-bar h1 .jp{color:var(--peach);font-weight:400}
+body.console .lc-bar h1 .tag{color:var(--lav);font-weight:400;font-size:18px}
+body.console #meta{color:var(--dim);font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:6px 0 0 4px}
+body.console h2{display:flex;align-items:center;gap:10px;font:600 17px 'Antonio',sans-serif;letter-spacing:.1em;color:var(--o);margin:30px 0 12px}
+body.console h2::before{content:'';width:28px;height:24px;background:var(--lav);border-radius:12px 0 0 12px;flex-shrink:0}
+body.console h2::after{content:'';flex:1;height:10px;background:var(--peach);border-radius:0 5px 5px 0;min-width:40px}
+body.console h2:nth-of-type(3n+1)::before{background:var(--sky)}body.console h2:nth-of-type(3n+2)::before{background:var(--tan)}
+body.console h2 .sub{color:var(--dim)!important;font-weight:400;letter-spacing:.04em!important}
+body.console .tile,body.console .panel,body.console .pcard,body.console .flow .st,body.console .cell,body.console table,body.console .stat{background:var(--panel)!important;border:0!important;border-left:10px solid var(--sky)!important;border-radius:22px 4px 4px 22px!important}
+body.console .tile:nth-child(5n+2){border-left-color:var(--rust)!important}body.console .tile:nth-child(5n+3){border-left-color:var(--per)!important}
+body.console .tile:nth-child(5n+4){border-left-color:var(--o)!important}body.console .tile:nth-child(5n+5){border-left-color:var(--lav)!important}
+body.console .pcard{border-left-color:var(--o)!important}body.console .pcard.sel{border-left-color:var(--peach)!important;box-shadow:0 0 0 2px var(--peach)}
+body.console .pcard.none{border-left-color:var(--faint)!important}
+body.console .panel{border-left-color:var(--lav)!important}
+body.console .cell.red{border-left-color:var(--rust)!important}body.console .cell.green{border-left-color:#3ddc97!important}
+body.console .flow .st[style*="ff5a5a"]{border-left-color:var(--rust)!important}
+body.console .tile .k,body.console .ptitle,body.console .pcard .pm,body.console .legend,body.console th,body.console .grid .h,body.console .flow .arr i{text-transform:uppercase;letter-spacing:.08em}
+body.console .ptitle{color:var(--o);font-weight:600}
+body.console .tile b,body.console .pcard .pm b,body.console .flow .st b,body.console .cell b{font-family:'Antonio',sans-serif;font-weight:700;letter-spacing:.02em}
+body.console .pcard .ph b{color:var(--peach);text-transform:uppercase;letter-spacing:.05em;font-size:17px}
+body.console .chip{background:var(--per);color:#000;border-radius:10px;font-weight:600}
+body.console a{color:var(--sky)}
+body.console th{color:var(--o)!important}
+body.console td{border-bottom-color:#15131d}
+body.console .tip{background:#000;border:2px solid var(--o);border-radius:14px;color:var(--text);font-family:'Antonio',sans-serif;letter-spacing:.03em}
+body.console .mono{font-family:'Antonio',sans-serif;color:var(--lav)}
+
+#personDlg{max-width:980px}
+.dlg h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);margin:16px 0 6px}
+.dlg .dlg-scroll{max-height:300px;overflow:auto}
+.dlg table td,.dlg table th{padding:5px 10px;font-size:13px}
+.dlg table td:first-child{white-space:nowrap}
+.chip[data-person]{cursor:pointer}.chip[data-person]:hover{filter:brightness(1.3)}
+.chip.talk{background:none;border:1px solid var(--line);color:var(--dim)}
+body.console .chip.talk{background:none;border:1px solid var(--per);color:var(--per)}
+body.console .dlg h3{color:var(--o);font-family:'Antonio',sans-serif}
+
+/* ===== mint theme: the look of the original mockup (index.html) on the default layout ===== */
+body.mint{--bg:#0a0a0a;--panel:#121212;--line:#232323;--text:#f2f2f2;--dim:#9ca3af;--faint:#737c88;
+  --human:#00d9a3;--agent:#9d7bff;--ok:#00d9a3;--bad:#ff4444;--mono:'JetBrains Mono',ui-monospace,monospace;font-family:'Space Grotesk',system-ui,sans-serif}
+body.mint ::selection{background:var(--ok);color:#000}
+body.mint :focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+body.mint .mono,body.mint #meta,body.mint .theme-label,body.mint .themes button,body.mint .tile .k,body.mint .tile .chg,body.mint th,body.mint .legend,body.mint .attn-ctl,body.mint .act{font-family:var(--mono)}
+body.mint #meta{font-size:11px;color:var(--dim)}
+body.mint h2,body.mint .dlg h3{font-family:var(--mono);font-size:11px;letter-spacing:.18em}
+body.mint h2 .sub{font-size:11px}
+body.mint .tile .k,body.mint th{font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+body.mint .lc-btn{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+body.mint .lc-btn.on,body.mint .themes button.on{color:var(--ok);background:#00d9a314!important;box-shadow:none}
+body.mint .themes button{font-size:11px}
+body.mint .lc-bar h1{letter-spacing:.04em;white-space:nowrap}
+body.mint .tiles{gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+body.mint .tile{border:0;border-radius:0}
+body.mint .dlg{background:var(--panel)}
+body.mint .act.primary{background:var(--ok);border-color:var(--ok);color:#000}
+body.mint .chip{border-radius:4px;font-family:var(--mono)}
+
+/* ===== neon theme: neon beach sunset on the default layout; panels stay dark and solid so data reads the same ===== */
+body.neon{--bg:#150826;--panel:#1c0d33;--line:#47246b;--text:#fff4fb;--dim:#e0c3ec;--faint:#b898c9;--o:#ff4fa3;
+  --human:#2fe6c8;--agent:#c79bff;--ok:#2fe6c8;--bad:#ff6b81;--warn:#ffb454;font-family:'Space Grotesk',system-ui,sans-serif}
+html:has(body.neon){background:linear-gradient(#150826,#2b0f4a 45%,#5c1a5e 75%,#8f2d56) fixed;min-height:100%}
+body.neon{background:none}
+body.neon::before{content:'';position:fixed;z-index:-1;left:-30px;bottom:-10px;width:280px;height:300px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 320'%3E%3Cg fill='none' stroke='%230d0520' stroke-linecap='round'%3E%3Cpath stroke-width='11' d='M150 320Q165 210 140 105'/%3E%3Cpath stroke-width='13' d='M140 105Q80 60 25 100M140 105Q70 95 45 165M140 105Q115 40 60 25M140 105Q165 35 225 35M140 105Q210 65 265 115M140 105Q205 105 225 175'/%3E%3C/g%3E%3C/svg%3E") no-repeat bottom/contain}
+body.neon .lc-bar h1{font:400 26px 'Anton',Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+body.neon .lc-bar h1,body.neon .lc-bar h1 .jp{background:linear-gradient(90deg,#ff4fa3,#ff8a5c 55%,#ffd166);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.neon .lc-bar h1 .tag{-webkit-text-fill-color:var(--dim);font:400 13px 'Space Grotesk',sans-serif;text-transform:none}
+body.neon h2{color:#ff8fc4;font-weight:600}
+body.neon .lc-btn{font-weight:600}
+body.neon .lc-btn.on{box-shadow:inset 3px 0 0 #ff4fa3;background:#ff4fa326!important}
+body.neon .themes{background:var(--panel)}
+body.neon .themes button.on{background:linear-gradient(90deg,#ff4fa3,#ff8a5c);color:#150826;font-weight:700}
+body.neon .tile,body.neon .next-card{border-top:3px solid #ff4fa3}
+body.neon .tile b,body.neon .pcard .pm b,body.neon .flow .st b,body.neon .ms .nums b{font-family:'Anton',Impact,sans-serif;font-weight:400;letter-spacing:.02em}
+body.neon .pcard:hover{border-color:#ff4fa3;box-shadow:0 0 18px #ff4fa333}
+body.neon .dlg{background:var(--panel);border:1px solid #ff4fa3;box-shadow:0 0 50px #ff4fa340}
+body.neon .act.primary{background:linear-gradient(90deg,#ff4fa3,#ff8a5c);border-color:transparent;color:#150826;font-weight:700}
+body.neon .tip{background:#150826;border-color:#ff4fa3}
+body.neon *{scrollbar-color:#ff4fa3 transparent}
+</style>
+</head>
+<body class="mint">
+<nav class="lc-rail"><div class="lc-elbow"></div><button class="lc-btn" style="background:var(--per)" data-view="attention"><span>00-001</span>Attention</button><button class="lc-btn" style="background:var(--rust)" data-view="andon"><span>00-000</span>Alerts</button><button class="lc-btn" style="background:var(--sky)" data-go="sec-flow"><span>01-047</span>PR flow</button><button class="lc-btn" style="background:var(--o)" data-go="sec-projects"><span>02-094</span>Projects</button><button class="lc-btn" style="background:var(--peach)" data-go="sec-verify"><span>03-141</span>Verification</button><button class="lc-btn" style="background:var(--tan)" data-go="sec-repos"><span>04-188</span>Repos</button><button class="lc-btn" style="background:var(--per)" data-go="sec-people"><span>05-235</span>People</button><button class="lc-btn" style="background:var(--lav)" data-go="sec-linear"><span>06-282</span>Linear</button><button class="lc-btn" style="background:var(--rust)" data-go="sec-slack"><span>07-329</span>Slack</button><button class="lc-btn" style="background:var(--sky)" data-go="sec-activity"><span>08-376</span>Activity</button><div class="lc-fill"></div></nav>
+<main class="lc-main">
+<div class="lc-top"><div class="lc-bar"><div class="seg" style="width:60px"></div><div class="seg grow"></div>
+<h1><span id="brand">Genchi genbutsu</span> <span class="jp" id="brandJp">現地現物</span> <span class="tag" id="brandTag">go and see for yourself</span></h1><div class="cap"></div><span class="theme-label" style="margin-left:auto">View:</span><div class="themes views"><button data-view="observe">Observe</button><button data-view="attention">Attention</button><button data-view="andon">Alerts</button></div><span class="theme-label" style="margin-left:12px">Theme:</span><div class="themes"><button data-theme="mint">Mint</button><button data-theme="console">Console</button><button data-theme="neon">Neon</button></div><button class="help-btn" id="helpBtn" aria-label="About this board" title="About this board">?</button></div>
+<p id="meta"></p><p id="demoNote" hidden>Demo: the musicians are real, everything they do here is made up. Any resemblance to actual recording sessions is a coincidence.</p></div>
+
+<dialog id="help" class="dlg" aria-labelledby="helpTitle">
+  <div class="help-head"><b id="helpTitle">Genchi genbutsu 現地現物 · go and see for yourself</b><button class="help-x" id="helpClose" aria-label="Close">✕</button></div>
+  <p><b>Genchi genbutsu (現地現物)</b> is Toyota's rule that you can't understand work from reports. You have to "go and see for yourself" where it actually happens.
+  Our work now happens across agents, PRs, Linear and Slack, and most of it is never really witnessed by a person. So this board goes and sees for us: it records what's being built, by whom, and whether anyone, human or machine, checked it.</p>
+  <p>The <b>Alerts</b> view comes from Toyota's other pillar, <b>jidoka</b>. In 1924, Sakichi Toyoda's loom stopped itself the moment a thread broke, so one worker could tend dozens of machines and only had to step in when something went wrong.
+  Each alert is our version of that stop signal (Toyota calls it the <b>andon</b>, the lamp over the line): a standard we set has been broken. The point isn't to read every PR; it's to fix the cause so the same failure doesn't recur.</p>
+</dialog>
+<dialog id="personDlg" class="dlg" aria-labelledby="personTitle">
+  <div class="help-head"><b id="personTitle"></b><button class="help-x" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>
+  <div id="personBody"></div>
+</dialog>
+<div id="view-attention" hidden>
+<h2 id="sec-attention">Attention <span class="sub" style="text-transform:none;letter-spacing:0">each person is an attention head · every pending decision is a token · ordered by weight, first = next</span></h2>
+<h2 style="margin-top:12px">Milestones <span class="sub" style="text-transform:none;letter-spacing:0">the context every head attends with · anyone can add or edit one</span></h2>
+<div class="attn-ms" id="msCards"></div>
+<h2>Heads <span class="sub" style="text-transform:none;letter-spacing:0">click a token to see it and act on it · click a name for their list · width = attention weight · white underline = feeds a milestone · first = next</span></h2>
+<div class="attn-ctl"><span><i class="key src-slack"></i>Slack mention <i class="key src-pr"></i>PR <i class="key src-linear"></i>Linear <i class="key src-commit"></i>Agent commits, no PR</span>
+  <label>Temperature <input type="range" id="temp" min="0.2" max="3" step="0.1" value="1"> <b id="tempV">1.0</b></label>
+  <span class="mono">w = softmax((relevance + waiting + stakes + milestone pull) / T)</span></div>
+<div class="heads" id="heads"></div>
+<div id="headDetail"></div>
+<div id="verdicts"></div>
+</div>
+<dialog id="drillDlg" class="dlg" aria-labelledby="drillTitle">
+  <div class="help-head"><b id="drillTitle"></b><button class="help-x" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>
+  <p class="sub" id="drillNote"></p><div class="acts" id="drillChips"></div><div class="drill-scroll"><table id="drillTable"></table></div>
+</dialog>
+<dialog id="msDlg" class="dlg" aria-labelledby="msTitle" style="max-width:760px">
+  <div class="help-head"><b id="msTitle"></b><button class="help-x" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>
+  <form id="msForm"></form>
+</dialog>
+<dialog id="askDlg" class="dlg" aria-labelledby="askTitle">
+  <div class="help-head"><b id="askTitle"></b><button class="help-x" onclick="this.closest('dialog').close()" aria-label="Close">✕</button></div>
+  <div id="askBody"></div>
+</dialog>
+<div id="view-andon" hidden>
+<h2 id="sec-andon">Alerts <span class="sub" style="text-transform:none;letter-spacing:0">where work broke a standard · red = stop and fix the cause (andon)</span></h2>
+<div class="andon" id="andon"></div>
+</div>
+<div id="view-observe">
+<div id="focusBar"><span>Showing</span><select id="focusSel" aria-label="Project to show"></select><button class="act" id="focusClear" hidden>✕ Show all projects</button></div>
+<div class="tiles" id="tiles"></div>
+
+<h2 id="sec-flow" style="scroll-margin-top:90px">PR flow <span class="fname"></span> <span class="sub" style="text-transform:none;letter-spacing:0">median time between steps, merged PRs</span></h2>
+<div class="flow" id="flow"></div>
+
+<h2 id="sec-projects" style="scroll-margin-top:90px">Projects <span class="sub" id="filterNote" style="text-transform:none;letter-spacing:0"></span></h2>
+<div class="legend" id="projLegend"></div>
+<div class="pcards" id="projCards"></div>
+<p class="sub" style="margin:8px 0"><a href="#" id="projToggle">show table</a> · click a project to filter the board</p>
+<table id="projects" hidden></table>
+
+<h2 id="sec-verify" style="scroll-margin-top:90px">Merged PRs: attention × verification</h2>
+<p class="sub" style="margin-bottom:10px">Looked = a human reviewed it. Verified = CI passed.</p>
+<div class="grid" id="grid"></div>
+<div id="cellList" style="margin-top:12px"></div>
+
+<h2 id="sec-repos" style="scroll-margin-top:90px">By repo: merged PRs</h2>
+<div class="legend" id="repoLegend"></div>
+<div class="hbars" id="repoChart"></div>
+<p class="sub" style="margin:8px 0"><a href="#" id="repoToggle">show table</a> · click a bar for its PRs</p>
+<div id="repoDrill"></div>
+<table id="repos" hidden></table>
+
+<h2>By repo: commits that skipped PRs</h2>
+<div class="legend" id="commitLegend"></div>
+<div class="hbars" id="commitChart"></div>
+
+<h2 id="sec-people" style="scroll-margin-top:90px">People: where their work shows up</h2>
+<p class="sub" style="margin-bottom:10px" id="peopleNote"></p>
+<div class="legend" id="peopleLegend"></div>
+<div class="hbars" id="peopleChart"></div>
+<p class="sub" style="margin:8px 0"><a href="#" id="peopleToggle">show table</a></p>
+<table id="people" hidden></table>
+<div id="tip" class="tip" hidden></div>
+
+<h2 id="sec-linear" style="scroll-margin-top:90px">Linear</h2>
+<p class="sub" style="margin-bottom:10px" id="linNote"></p>
+<div class="three">
+  <div class="panel"><div class="ptitle">Created vs done, per day</div><div class="legend" id="linLineLegend"></div><div id="linLine"></div></div>
+  <div class="panel"><div class="ptitle">Status by project</div><div class="legend" id="linStatusLegend"></div><div class="hbars small" id="linStatus"></div></div>
+  <div class="panel"><div class="ptitle">In progress: time since started</div><div class="legend" id="linAgeLegend"></div><div class="hbars small" id="linAge"></div></div>
+</div>
+<p class="sub" style="margin:8px 0"><a href="#" id="linToggle">show table</a></p>
+<div id="linear" hidden></div>
+
+<h2 id="sec-slack" style="scroll-margin-top:90px">Slack</h2>
+<p class="sub" style="margin-bottom:10px" id="slackNote"></p>
+<div class="two">
+  <div class="panel"><div class="ptitle">Who talks where</div><div class="legend" id="chordLegend"></div><div id="chord"></div></div>
+  <div class="panel"><div class="ptitle">When: human messages per day, busiest channels</div><div id="heat"></div></div>
+</div>
+<p class="sub" style="margin:8px 0"><a href="#" id="slackToggle">show table</a></p>
+<div id="slack" hidden></div>
+
+<h2 id="sec-activity" style="scroll-margin-top:90px">Latest activity</h2>
+<div class="scroll"><table id="feed"></table></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// first name, plus a last initial when two people share it
+const first = name => { const [f, ...r] = name.split(' '); return r.length && D.people.some(p => p.name !== name && p.name.split(' ')[0] === f) ? `${f} ${r[r.length - 1][0]}` : f; };
+const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
+const $ = id => document.getElementById(id);
+const ago = ts => { const h = (Date.now() - new Date(ts)) / 36e5; return h < 1 ? Math.round(h*60)+'m' : h < 48 ? Math.round(h)+'h' : Math.round(h/24)+'d'; };
+const bar = c => { const t = (c.human||0)+(c.agent||0)+(c.bot||0)+(c.unknown||0) || 1;
+  return `<div class="bar" title="human ${c.human||0} · agent ${c.agent||0} · bot ${c.bot||0}">` +
+    ['human','agent','bot'].map(k => `<i style="width:${100*(c[k]||0)/t}%;background:var(--${k})"></i>`).join('') + '</div>'; };
+const count = (xs, key) => xs.reduce((m, x) => (m[key(x)] = (m[key(x)] || 0) + 1, m), {});
+const topN = (obj, n) => Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, n);
+const NONE = 'Unattributed';
+
+// ---- time helpers: one bin per day across the window
+const DAY = 864e5;
+let W = {start: 0, n: 1};
+const daily = tsList => { const a = new Array(W.n).fill(0);
+  tsList.forEach(t => { const i = Math.floor((new Date(t) - W.start) / DAY); if (i >= 0 && i < W.n) a[i]++; }); return a; };
+const sum = xs => xs.reduce((a, b) => a + b, 0);
+const median = xs => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
+const dur = h => h == null ? '—' : h < 1 ? Math.round(h * 60) + 'm' : h < 48 ? (h < 10 ? h.toFixed(1) : Math.round(h)) + 'h' : (h / 24).toFixed(1) + 'd';
+const hours = (a, b) => (new Date(b) - new Date(a)) / 36e5;
+const wow = vals => { const a = sum(vals.slice(-7)), b = sum(vals.slice(-14, -7));
+  return b ? `${a >= b ? '▲' : '▼'} ${Math.abs(Math.round(100 * (a - b) / b))}% vs prior week` : ''; };
+function spark(vals, color, w = 170, h = 34) {
+  const max = Math.max(1, ...vals), x = i => 2 + i * (w - 6) / Math.max(1, vals.length - 1), y = v => h - 3 - v / max * (h - 8);
+  const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+    <polygon points="${x(0)},${h - 3} ${pts} ${x(vals.length - 1)},${h - 3}" fill="${color}" fill-opacity=".14"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${x(vals.length - 1)}" cy="${y(vals[vals.length - 1])}" r="3" fill="${color}"/></svg>`;
+}
+// stacked daily columns; cols[i] = counts per series
+function columns(cols, colors, unit = 'merged', w = 268, h = 44) {
+  const max = Math.max(1, ...cols.map(sum)), bw = w / cols.length;
+  const day = i => new Date(W.start + i * DAY).toISOString().slice(5, 10);
+  return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` + cols.map((c, i) => {
+    let y = h; return `<g><title>${day(i)}: ${sum(c)} ${unit}</title><rect x="${i * bw}" y="0" width="${bw}" height="${h}" fill="transparent"/>` +
+      c.map((n, k) => { if (!n) return ''; const bh = n / max * (h - 2); y -= bh;
+        return `<rect x="${i * bw + 1}" y="${y}" width="${Math.max(1, bw - 2)}" height="${bh}" fill="${colors[k]}"/>`; }).join('') + '</g>';
+  }).join('') + `<line x1="0" x2="${w}" y1="${h - .5}" y2="${h - .5}" stroke="#2e2e33"/></svg>`;
+}
+
+// Horizontal stacked bars. rows: [{key, label, total, segs:[n per series]}]; series: [[name, color]].
+// scale 'abs' = bar length is the total (shared axis); 'share' = every bar is 100%.
+function hbars(el, legendEl, series, rows, scale, onClick, selKey) {
+  legendEl.innerHTML = series.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+  const max = Math.max(1, ...rows.map(r => r.total));
+  el.innerHTML = rows.map((r, j) => {
+    const sum = r.segs.reduce((a, b) => a + b, 0) || 1, w = scale === 'abs' ? 100 * r.total / max : 100;
+    return `<div class="lbl${r.key === selKey ? ' row-sel' : ''}" data-j="${j}" title="${esc(r.label)}">${esc(r.label)}</div>
+      <div class="track" data-j="${j}" style="width:${w}%">${r.segs.map((n, i) => n ? `<i style="flex:${n};background:${series[i][1]}"></i>` : '').join('')}</div>
+      <div class="val">${r.total}</div>`;
+  }).join('');
+  const tip = $('tip');
+  el.querySelectorAll('.track').forEach(t => {
+    const r = rows[+t.dataset.j], sum = r.segs.reduce((a, b) => a + b, 0) || 1;
+    t.onmousemove = e => { tip.hidden = false; tip.style.left = e.clientX + 14 + 'px'; tip.style.top = e.clientY + 14 + 'px';
+      tip.innerHTML = `<b>${esc(r.label)}</b><br>` + series.map(([n, c], i) => r.segs[i] ?
+        `<i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c}"></i> ${esc(n)}: ${r.segs[i]} (${pct(r.segs[i], sum)})` : '').filter(Boolean).join('<br>'); };
+    t.onmouseleave = () => tip.hidden = true;
+  });
+  if (onClick) el.querySelectorAll('[data-j]').forEach(x => x.onclick = () => onClick(rows[+x.dataset.j]));
+}
+const toggle = (link, el) => link.onclick = e => { e.preventDefault(); el.hidden = !el.hidden; link.textContent = el.hidden ? 'show table' : 'hide table'; };
+const BOX = [['human looked + CI passed', '#3ddc97'], ['human looked, no CI', '#f0a63a'], ['CI only, no human', '#7a8aa0'], ['no review, no CI', '#ff5a5a']];
+let repoSel = null;
+const proj = p => p || NONE;
+
+// Sortable table: cols = [label, fn(row) -> html, sortKey(row), numeric]
+function table(el, cols, rows, sortIdx = 0, desc = true, onRow) {
+  const render = () => {
+    const k = cols[sortIdx][2] || (r => 0);
+    rows.sort((a, b) => (k(a) > k(b) ? 1 : k(a) < k(b) ? -1 : 0) * (desc ? -1 : 1));
+    el.innerHTML = '<tr>' + cols.map((c, i) => `<th data-i="${i}">${c[0]}${i === sortIdx ? (desc ? ' ↓' : ' ↑') : ''}</th>`).join('') + '</tr>' +
+      rows.map((r, j) => `<tr data-j="${j}"${onRow ? ' style="cursor:pointer"' : ''}${r._sel ? ' class="selrow"' : ''}>` +
+        cols.map(c => `<td${c[3] ? ' class="n"' : ''}>${c[1](r)}</td>`).join('') + '</tr>').join('');
+    el.querySelectorAll('th').forEach(th => th.onclick = () => { const i = +th.dataset.i; desc = i === sortIdx ? !desc : true; sortIdx = i; render(); });
+    if (onRow) el.querySelectorAll('tr[data-j]').forEach(tr => tr.onclick = () => onRow(rows[+tr.dataset.j]));
+  };
+  render();
+}
+
+
+// line chart, one shared y-axis; series: [[name, color, dailyValues]]
+function lineChart(el, legendEl, series, w = 420, h = 160) {
+  legendEl.innerHTML = series.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+  const n = series[0][2].length, max = Math.max(1, ...series.flatMap(s => s[2]));
+  const x = i => 28 + i * (w - 36) / Math.max(1, n - 1), y = v => h - 18 - v / max * (h - 30);
+  const day = i => new Date(W.start + i * DAY).toISOString().slice(5, 10);
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="100%">
+    <line x1="28" x2="${w - 8}" y1="${y(max)}" y2="${y(max)}" stroke="#303030"/>
+    <line x1="28" x2="${w - 8}" y1="${y(0)}" y2="${y(0)}" stroke="#474747"/>
+    <text x="22" y="${y(max) + 4}" text-anchor="end" fill="#8b8f98" font-size="10">${max}</text>
+    <text x="22" y="${y(0) + 4}" text-anchor="end" fill="#8b8f98" font-size="10">0</text>
+    <text x="28" y="${h - 3}" fill="#8b8f98" font-size="10">${day(0)}</text>
+    <text x="${w - 8}" y="${h - 3}" text-anchor="end" fill="#8b8f98" font-size="10">${day(n - 1)}</text>
+    ${series.map(([, c, v]) => `<polyline points="${v.map((d, i) => x(i).toFixed(1) + ',' + y(d).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}
+    ${Array.from({length: n}, (_, i) => `<rect x="${x(i) - (w - 36) / n / 2}" y="0" width="${(w - 36) / n}" height="${h - 18}" fill="transparent"><title>${day(i)}\n${series.map(s => s[0] + ': ' + s[2][i]).join('\n')}</title></rect>`).join('')}
+  </svg>`;
+}
+
+// channel x day heatmap, one hue, intensity = messages
+function heatmap(el, rows, color = '#e24d8b', w = 560) {
+  if (!rows.length) { el.innerHTML = '<p class="sub">No messages.</p>'; return; }
+  const n = rows[0].vals.length, lab = 130, cw = (w - lab) / n, rh = 15, max = Math.max(1, ...rows.flatMap(r => r.vals));
+  const day = i => new Date(W.start + i * DAY).toISOString().slice(5, 10);
+  el.innerHTML = `<svg viewBox="0 0 ${w} ${rows.length * rh + 16}" width="100%">` + rows.map((r, j) =>
+    `<text x="${lab - 6}" y="${j * rh + 11}" text-anchor="end" fill="#ececec" font-size="10">${esc(short(r.label, 19))}</text>` +
+    r.vals.map((v, i) => `<rect x="${lab + i * cw + .5}" y="${j * rh + 1}" width="${cw - 1}" height="${rh - 2}" rx="2"
+      fill="${v ? color : '#ffffff'}" fill-opacity="${v ? .18 + .82 * Math.sqrt(v / max) : .04}"><title>${esc(r.label)} · ${day(i)}: ${v}</title></rect>`).join('')).join('') +
+    `<text x="${lab}" y="${rows.length * rh + 12}" fill="#8b8f98" font-size="10">${day(0)}</text>
+     <text x="${w}" y="${rows.length * rh + 12}" text-anchor="end" fill="#8b8f98" font-size="10">${day(n - 1)}</text></svg>`;
+}
+
+// D3 circle packing: projects contain the channels where they are discussed
+// '#general' -> 'general', trimmed to n chars
+const short = (ch, n) => { const t = ch.replace(/^#/, ''); return t.length > n ? t.slice(0, Math.max(1, n - 1)) + '…' : t; };
+const WHO = [['mostly people', '#3ddc97'], ['mixed', '#a58bff'], ['mostly bots / alerts', '#6b7280']];
+// shared HTML tooltip (fast, readable; SVG <title> is slow and tiny)
+const tipShow = (e, html) => { const t = $('tip'); t.hidden = false; t.innerHTML = html;
+  t.style.left = Math.min(e.clientX + 14, innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = e.clientY + 14 + 'px'; };
+const tipHide = () => $('tip').hidden = true;
+
+// Chord diagram (after d3's chord dependency diagram): people on one side, channels on the other,
+// ribbons = human messages from a person in a channel. Hover a name to isolate it.
+const PCOL = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+function chordChart(el, legendEl, msgs, maxPeople = 14, maxChannels = 18) {
+  const H = msgs.filter(m => m.type === 'human');
+  if (!H.length || !window.d3) { el.innerHTML = '<p class="sub">No messages.</p>'; legendEl.innerHTML = ''; return; }
+  const top = (key, n) => [...d3.rollup(H, v => v.length, key)].sort((a, b) => b[1] - a[1]).slice(0, n).map(d => d[0]);
+  const byActor = d3.rollup(H, v => v.length, m => m.actor);
+  const P = top(m => m.actor, maxPeople).filter(p => byActor.get(p) >= H.length * 0.01), C = top(m => m.channel, maxChannels);
+  const names = [...P, ...C], idx = new Map(names.map((x, i) => [x, i])), isP = i => i < P.length;
+  const M = names.map(() => names.map(() => 0));
+  H.forEach(m => { const i = idx.get(m.actor), j = idx.get(m.channel); if (i != null && j != null) { M[i][j]++; M[j][i]++; } });
+  const color = i => isP(i) ? (i < PCOL.length ? PCOL[i] : '#8b8f98') : '#5a5e66';
+  legendEl.innerHTML = `<span class="sub">top ${P.length} people · top ${C.length} channels · ribbon width = messages · hover a name</span>`;
+
+  const w = 640, h = 640, inner = 205, outer = inner + 10;
+  const chords = d3.chord().padAngle(0.012).sortSubgroups(d3.descending)(M);
+  const arc = d3.arc().innerRadius(inner).outerRadius(outer), ribbon = d3.ribbon().radius(inner - 1);
+  el.innerHTML = '';
+  const svg = d3.select(el).append('svg').attr('viewBox', [-w / 2, -h / 2, w, h]).attr('width', '100%');
+  const ribbons = svg.append('g').attr('fill-opacity', .7).selectAll('path').data(chords).join('path')
+    .attr('d', ribbon).attr('fill', d => color(isP(d.source.index) ? d.source.index : d.target.index))
+    .on('mousemove', (e, d) => { const p = isP(d.source.index) ? d.source.index : d.target.index, c = p === d.source.index ? d.target.index : d.source.index;
+      tipShow(e, `<b>${esc(names[p])}</b> in <b>${esc(names[c])}</b>: ${M[p][c]} messages`); })
+    .on('mouseleave', () => { tipHide(); highlight(null); });
+  const group = svg.append('g').selectAll('g').data(chords.groups).join('g');
+  group.append('path').attr('d', arc).attr('fill', d => color(d.index)).attr('stroke', '#141416');
+  group.append('text').each(d => { d.angle = (d.startAngle + d.endAngle) / 2; })
+    .attr('dy', '.35em').attr('font-size', d => isP(d.index) ? 12 : 11).attr('font-weight', d => isP(d.index) ? 600 : 400)
+    .attr('fill', d => isP(d.index) ? '#ececec' : '#aeb2ba')
+    .attr('transform', d => `rotate(${d.angle * 180 / Math.PI - 90}) translate(${outer + 6})${d.angle > Math.PI ? ' rotate(180)' : ''}`)
+    .attr('text-anchor', d => d.angle > Math.PI ? 'end' : null)
+    .text(d => isP(d.index) ? names[d.index] : names[d.index].replace(/^#/, '#'));
+  group.style('cursor', 'pointer')
+    .on('mousemove', (e, d) => { highlight(d.index);
+      const row = names.map((n, j) => [n, M[d.index][j]]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 6);
+      tipShow(e, `<b>${esc(names[d.index])}</b> · ${d3.sum(M[d.index])} messages<br>` + row.map(([n, k]) => `${esc(n)} ${k}`).join('<br>')); })
+    .on('mouseleave', () => { tipHide(); highlight(null); });
+  function highlight(i) {
+    ribbons.attr('fill-opacity', d => i == null || d.source.index === i || d.target.index === i ? .75 : .06);
+    group.attr('opacity', d => i == null || d.index === i || M[i][d.index] ? 1 : .3);
+  }
+}
+
+
+// ===== Andon: each rule = a standard, the measured value, the countermeasure, and the items that break it.
+// The standards (thresholds) come from config.
+let STANDARD;
+function renderAndon(d) {
+  const now = Date.now(), H = 36e5, merged = d.prs.filter(p => p.inWindow && p.repo in d.repo_project);
+  const link = (url, txt) => `<a href="${esc(url)}" target="_blank">${esc(txt)}</a>`;
+  const rules = [];
+
+  // 1. unchecked merges, per repo
+  const byRepo = d3.groups(merged, p => p.repo).map(([repo, ps]) => {
+    const bad = ps.filter(p => !p.human_review && p.checks !== 'SUCCESS'); return {repo, n: ps.length, bad, pct: 100 * bad.length / ps.length};
+  }).filter(r => r.bad.length).sort((a, b) => b.pct - a.pct || b.bad.length - a.bad.length);
+  const worst = byRepo.filter(r => r.pct > STANDARD.unchecked_merge_pct);
+  rules.push({title: 'Merged with no review and no CI', state: worst.length ? 'red' : byRepo.length ? 'amber' : 'green',
+    nums: [[`${worst.length}`, `repos over ${STANDARD.unchecked_merge_pct}%`], [`${d3.sum(byRepo, r => r.bad.length)}`, 'PRs merged unchecked']],
+    cm: 'Turn on required CI checks or a required human review on these repos (branch protection), worst first.',
+    cols: ['repo', 'unchecked', 'of merged'], rows: byRepo.map(r => [esc(r.repo), `<span class="bad">${r.bad.length}</span>`, `${r.n} (${Math.round(r.pct)}%)`])});
+
+  // 2. direct commits to main in repos that use PRs
+  const prRepos = new Set(d.prs.map(p => p.repo));
+  const direct = d3.groups(d.direct_list.filter(c => prRepos.has(c[1]) && c[1] in d.repo_project), c => c[1])
+    .map(([repo, cs]) => ({repo, cs, who: [...new Set(cs.map(c => c[2]))]})).sort((a, b) => b.cs.length - a.cs.length);
+  const nDirect = d3.sum(direct, r => r.cs.length);
+  rules.push({title: 'Commits straight to main in repos that use PRs', state: nDirect > STANDARD.direct_to_main ? (nDirect > 20 ? 'red' : 'amber') : 'green',
+    nums: [[`${nDirect}`, 'commits'], [`${direct.length}`, 'repos']],
+    cm: 'Protect main on these repos so changes go through a PR; or mark the repo as an experiment where this is allowed.',
+    cols: ['repo', 'commits', 'by'], rows: direct.map(r => [esc(r.repo), r.cs.length, esc(r.who.slice(0, 4).join(', '))])});
+
+  // 3. open PRs waiting for a human
+  const waiting = d.prs.filter(p => !p.merged && !p.closed && !p.first_review && (now - new Date(p.opened)) / H > STANDARD.open_no_review_hours && p.repo in d.repo_project)
+    .sort((a, b) => a.opened < b.opened ? -1 : 1);
+  rules.push({title: `Open PRs with no human review after ${STANDARD.open_no_review_hours}h`, state: waiting.length > 5 ? 'red' : waiting.length ? 'amber' : 'green',
+    nums: [[`${waiting.length}`, 'PRs waiting'], [waiting.length ? ago(waiting[0].opened) : '—', 'oldest']],
+    cm: 'Review or close them today; if a repo keeps showing up here, name a reviewer for it.',
+    cols: ['PR', 'title', 'author', 'waiting'], rows: waiting.map(p => [link(p.url, p.ref), esc(p.title), esc(p.author), ago(p.opened)])});
+
+  // 4. stale work in progress
+  const stale = d.issues.filter(i => i.type === 'started' && (now - new Date(i.started_at || i.updated || i.created)) / (24 * H) > STANDARD.stale_wip_days)
+    .sort((a, b) => (a.started_at || a.created) < (b.started_at || b.created) ? -1 : 1);
+  rules.push({title: `In progress longer than ${STANDARD.stale_wip_days} days`, state: stale.length > 20 ? 'red' : stale.length ? 'amber' : 'green',
+    nums: [[`${stale.length}`, 'issues'], [stale.length ? ago(stale[0].started_at || stale[0].created) : '—', 'oldest']],
+    cm: 'Weekly sweep: close, split, or write down what blocks each one.',
+    cols: ['issue', 'title', 'who', 'started'], rows: stale.map(i => [link(i.url, i.ref), esc(i.title), esc(i.assignee || '—'), ago(i.started_at || i.created)])});
+
+  // 5. done in Linear, no PR anywhere
+  const done = d.issues.filter(i => i.type === 'completed'), noPr = done.filter(i => !i.prs.length), pctNoPr = done.length ? 100 * noPr.length / done.length : 0;
+  rules.push({title: 'Done in Linear with no PR', state: pctNoPr > STANDARD.done_without_pr_pct ? 'red' : noPr.length ? 'amber' : 'green',
+    nums: [[`${Math.round(pctNoPr)}%`, `of done (standard ${STANDARD.done_without_pr_pct}%)`], [`${noPr.length}`, 'issues']],
+    cm: 'Either the work happened without a PR (check), or the ticket was closed without the work; require the issue id in PRs.',
+    cols: ['issue', 'title', 'who'], rows: noPr.map(i => [link(i.url, i.ref), esc(i.title), esc(i.assignee || '—')])});
+
+  // 6. people shipping code outside any ticket
+  const outside = (d.people || []).filter(p => ((p.prs || 0) + (p.direct || 0) + (p.branch || 0)) > 0 && (p.linear || 0) === 0)
+    .map(p => ({...p, code: (p.prs || 0) + (p.direct || 0) + (p.branch || 0)})).sort((a, b) => b.code - a.code);
+  rules.push({title: 'People shipping code with no Linear activity', state: outside.length ? 'amber' : 'green',
+    nums: [[`${outside.length}`, 'people'], [`${d3.sum(outside, p => p.code)}`, 'PRs + commits']],
+    cm: 'Decide: require tickets for production repos, or accept it and track that work from commits and Slack.',
+    cols: ['person', 'PRs', 'commits to main', 'branch commits'], rows: outside.map(p => [esc(p.name), p.prs || 0, p.direct || 0, p.branch || 0])});
+
+  if (!d.sources.includes('linear')) rules.splice(3, 3);  // rules 4 to 6 are about Linear
+  const order = {red: 0, amber: 1, green: 2};
+  rules.sort((a, b) => order[a.state] - order[b.state]);
+  $('andon').innerHTML = rules.map((r, j) => `<div class="acard ${r.state}">
+    <div class="top"><i class="lamp ${r.state}"></i><span class="t">${esc(r.title)}</span>
+      <span class="state" style="color:${{red: '#ff5a5a', amber: '#f0a63a', green: '#3ddc97'}[r.state]}">${{red: 'stop', amber: 'watch', green: 'ok'}[r.state]}</span></div>
+    <div class="nums">${r.nums.map(([v, k]) => `<div><b>${v}</b> <span>${k}</span></div>`).join('')}</div>
+    <div class="cm">${esc(r.cm)}</div>
+    ${r.rows.length ? `<details><summary class="sub" style="cursor:pointer">show ${r.rows.length}</summary><div class="items"><table>
+      <tr>${r.cols.map(c => `<th>${c}</th>`).join('')}</tr>${r.rows.map(row => `<tr>${row.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div></details>` : ''}
+  </div>`).join('');
+  const reds = rules.filter(r => r.state === 'red').length;
+  document.querySelectorAll('[data-view="andon"]').forEach(b => b.dataset.count = reds);
+}
+
+// Attention: every pending decision (ask) is a token; each person is a head that scores its tokens and softmaxes them.
+// ask = [src, person, verb, ref, title, url, since, rel, flags, repo, linear project, sha]
+function msPull(m) {  // how hard a milestone pulls: 1 with no date, rising as the due date nears, 3 when due or late
+  if (!m.due) return 1;
+  const days = (new Date(m.due) - Date.now()) / DAY;
+  return days <= 0 ? 3 : Math.min(3, 1 + 30 / days);
+}
+function renderAttention(d) {
+  const X = d.config.attention, asks = liveAsks(d), ms = MS.milestones, T = +$('temp').value;
+  asks.forEach(a => a.m = ms.map((m, k) => feeds(m, a) ? k : -1).filter(k => k >= 0));
+  const parts = a => {  // the score, term by term, so the popup can show why a token ranks where it does
+    const days = Math.max(0, (Date.now() - new Date(a[6])) / DAY);
+    return [['relevance', X.relevance * a[7]], ['waiting', X.waiting * Math.log1p(days)],
+      ['stakes', (a[8].includes('checks failing') ? X.checks_failing : 0) + (a[8].includes('agent wrote it') ? X.agent_wrote : 0)
+        + X.unchecked_commits * Math.log1p(nCommits(a))],  // more unchecked commits, more at stake
+      ['milestone pull', d3.sum(a.m, k => X.milestone * msPull(ms[k]))]];
+  };
+  const logit = a => d3.sum(parts(a), p => p[1]);
+  const heads = d3.groups(asks, a => a[1]).map(([name, as]) => {
+    const z = as.map(a => logit(a) / T), mx = d3.max(z), e = z.map(v => Math.exp(v - mx)), s = d3.sum(e);
+    const toks = as.map((a, i) => ({a, w: e[i] / s, z: z[i], parts: parts(a)})).sort((x, y) => y.w - x.w);
+    toks.forEach((t, i) => t.rank = i + 1);
+    return {name, toks};
+  }).sort((x, y) => y.toks.length - x.toks.length);
+  const srcName = {slack: 'Slack', pr: 'PR', linear: 'Linear', commit: 'Commits'};
+
+  // milestones: how much of the team's attention lands on each, and what fed it this week
+  const wk = new Date(Date.now() - 7 * DAY).toISOString();
+  $('msCards').innerHTML = ms.map((m, k) => {
+    const fed = asks.filter(a => a.m.includes(k)), share = d3.sum(heads, h => d3.sum(h.toks, t => t.a.m.includes(k) ? t.w : 0)) / Math.max(1, heads.length);
+    const commits = (d.commit_list || []).filter(c => c[0] >= wk && (m.repos || []).includes(c[1]));
+    const days = m.due ? Math.ceil((new Date(m.due) - Date.now()) / DAY) : null, me = measure(m, d);
+    return `<div class="ms"><div class="g">${esc(m.goal)} <button class="act" style="float:right;padding:2px 10px" data-ms="${k}">Edit</button></div>
+      <div class="sub">${m.due ? `due ${esc(m.due)} · <b class="${days < 14 ? 'warn' : ''}">${days} days</b>` : '<span class="warn">no due date</span>'}${m.owner ? ' · ' + esc(m.owner) : ' · <span class="warn">no owner</span>'}
+        · depends on ${(m.repos || []).length ? (m.repos || []).map(esc).join(', ') : '<span class="warn">no repos</span>'}</div>
+      ${me && me.pct != null ? `<div class="mbar"><i style="width:${Math.min(100, me.pct)}%"></i>${me.pace != null ? `<b style="left:${Math.min(100, me.pace)}%" title="where it should be by now"></b>` : ''}</div>
+        <div class="sub">${esc(me.label)}${me.pace != null ? ` · ${me.pct >= me.pace ? '<span class="ok">on pace</span>' : `<span class="bad">behind: should be ${Math.round(me.pace)}%</span>`}` : ''}</div>`
+        : `<div class="sub">progress: <span class="warn">${me ? esc(me.label) : 'not measured'}</span></div>`}
+      <div class="nums"><div><b>${Math.round(100 * share)}%</b><span>of team attention</span></div><div><b>${fed.length}</b><span>open asks feed it</span></div>
+        <div><b>${new Set(fed.map(a => a[1])).size}</b><span>people</span></div><div><b>${commits.length}</b><span>commits, 7 days</span></div></div></div>`;
+  }).join('') + `<button class="ms ms-new" data-ms="new">+ New milestone<span class="sub">a goal in plain language: what it depends on, how it's measured, and when it's due</span></button>`;
+  document.querySelectorAll('[data-ms]').forEach(b => b.onclick = () => editMs(b.dataset.ms === 'new' ? null : +b.dataset.ms));
+
+  let sel = localStorage.getItem('genchi-head');
+  if (!heads.some(h => h.name === sel)) sel = heads[0] && heads[0].name;
+  const tip = t => `${srcName[t.a[0]]} · ${t.a[2]} · ${t.a[3]}\n${t.a[4]}\nwaiting ${ago(t.a[6])} · weight ${(100 * t.w).toFixed(1)}%${t.a.m.length ? '\nfeeds: ' + t.a.m.map(k => ms[k].goal).join(', ') : ''}`;
+  // a token opens its popup; the rest of the row selects the head
+  TOKS = []; TOKCTX = {ms, T, total: n => heads.find(h => h.name === n).toks.length};
+  $('heads').innerHTML = heads.map(h => `<div class="head${h.name === sel ? ' sel' : ''}" data-head="${esc(h.name)}" role="button" tabindex="0">
+    <span class="nm">${esc(h.name)}</span><span class="c">${h.toks.length}</span>
+    <span class="strip">${h.toks.map((t, i) => `<button class="tok src-${t.a[0]}${t.a.m.length ? ' ms1' : ''}${i ? '' : ' next'}" style="flex:${t.w} 1 0" data-tok="${TOKS.push(t) - 1}" title="${esc(tip(t))}">${t.w > .06 ? srcName[t.a[0]][0] : ''}</button>`).join('')}</span></div>`).join('');
+  document.querySelectorAll('[data-head]').forEach(b => {
+    const pick = e => { if (e.target.closest('.tok')) return; localStorage.setItem('genchi-head', b.dataset.head); renderAttention(d); };
+    b.onclick = pick; b.onkeydown = e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), pick(e));
+  });
+
+  renderVerdicts();
+  const h = heads.find(x => x.name === sel);
+  if (!h) { $('headDetail').innerHTML = ''; return; }
+  const n = h.toks[0], col = {slack: '#2a9d8f', pr: '#6c8cff', linear: '#e07a5f', commit: '#b07cd8'};
+  const link = a => a[5] ? `<a href="${esc(a[5])}" target="_blank">${esc(a[3])}</a>` : esc(a[3]);
+  $('headDetail').innerHTML = `<div class="next-card" style="border-left-color:${col[n.a[0]]}">
+      <div class="v">${esc(h.name)} · next · ${(100 * n.w).toFixed(0)}% of attention</div>
+      <div class="t"><b>${esc(n.a[2])}</b> <a href="#" data-tok="${TOKS.push(n) - 1}">${esc(n.a[3])}</a> · ${esc(n.a[4])}</div>
+      <div class="sub">${srcName[n.a[0]]} · waiting ${ago(n.a[6])}${n.a[8].length ? ' · ' + n.a[8].map(esc).join(' · ') : ''}${n.a.m.length ? ' · feeds <b>' + n.a.m.map(k => esc(ms[k].goal)).join(', ') + '</b>' : ''}</div></div>
+    <div class="scroll"><table><tr><th>weight</th><th>do</th><th>item</th><th>what</th><th>waiting</th><th>why</th></tr>
+    ${h.toks.map(t => `<tr><td class="n" style="white-space:nowrap"><i class="wbar src-${t.a[0]}" style="width:${Math.max(2, 120 * t.w / n.w)}px"></i>${(100 * t.w).toFixed(1)}%</td>
+      <td>${esc(t.a[2])}</td><td style="white-space:nowrap"><a href="#" data-tok="${TOKS.push(t) - 1}">${esc(t.a[3])}</a></td><td>${esc(t.a[4])}</td><td>${ago(t.a[6])}</td>
+      <td class="sub">${[...t.a[8], ...t.a.m.map(k => '◆ ' + ms[k].goal)].map(esc).join(' · ')}</td></tr>`).join('')}</table></div>`;
+}
+// ---- verdicts: does the thing work? UNKNOWN until a person records evidence; tied to the code (sha) they checked,
+// so new commits put it back to UNKNOWN. CI and reviews are shown as signals but never set the verdict.
+let VERDICTS = [];
+const vkey = a => a[0] === 'commit' ? `${a[3]}:${a[1]}` : a[3];
+function verdictOf(a) {
+  const v = VERDICTS.findLast(x => x.key === vkey(a));
+  if (!v || v.verdict === 'unknown') return {state: 'unknown'};
+  return v.sha === (a[11] || '') ? {state: v.verdict, v} : {state: 'unknown', stale: v};
+}
+// what a verdict does to the queue: verified work only needs landing, broken work only needs its author
+const liveAsks = d => (d.asks || []).flatMap(a => {
+  if (a[0] !== 'pr' && a[0] !== 'commit') return [a];
+  const st = verdictOf(a).state;
+  if (st === 'unknown') return [a];
+  if (a[2] === 'review' || (st === 'verified' && a[0] === 'commit')) return [];
+  const c = a.slice(); c[2] = st === 'verified' ? 'land' : 'fix'; return [c];
+});
+const keepHere = r => D.config.demo && r.status === 405;
+async function sendVerdict(body) {  // -> error text, or '' when saved
+  try {
+    const r = await fetch('verdicts.json', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+    // the demo on a static host has nothing to save to: keep it until the page reloads
+    const j = keepHere(r) ? {verdicts: [...VERDICTS, {...body, at: new Date().toISOString()}]} : await r.json(); if (!r.ok && !keepHere(r)) return j.error || 'save failed';
+    VERDICTS = j.verdicts; renderAttention(D); return '';
+  } catch (e) { return 'save failed: ' + e.message; }
+}
+function renderVerdicts() {
+  const now = [...new Map(VERDICTS.map(v => [v.key, v])).values()].filter(v => v.verdict !== 'unknown').sort((a, b) => a.at < b.at ? 1 : -1).slice(0, 20);
+  $('verdicts').innerHTML = now.length ? `<h2>Verdicts <span class="sub" style="text-transform:none;letter-spacing:0">what people have checked · undo puts it back in the queue</span></h2>
+    <table><tr><th>verdict</th><th>item</th><th>evidence</th><th>by</th><th></th></tr>${now.map((v, i) => `<tr><td><span class="vd ${v.verdict}">${v.verdict}</span></td><td>${esc(v.ref)}</td>
+      <td>${esc(v.evidence)}</td><td>${esc(v.by)}, ${ago(v.at)} ago</td><td><button class="act" data-undo="${i}">Undo</button></td></tr>`).join('')}</table>` : '';
+  document.querySelectorAll('[data-undo]').forEach(b => b.onclick = async () => { const v = now[+b.dataset.undo];
+    const err = await sendVerdict({key: v.key, ref: v.ref, sha: v.sha, verdict: 'unknown', evidence: 'undone', by: localStorage.getItem('genchi-me') || 'unknown'}); if (err) alert(err); });
+}
+// ---- milestones: kept in milestones.json, edited from the board, saved through serve.py
+let MS = {rev: 0, milestones: []};
+const kwRe = w => new RegExp('(?<![\\w-])' + w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\w-])');
+// does ask `a` feed milestone `m`? its repo, its Linear project, or a whole-word keyword in its title
+// ponytail: literal matching; an LLM or bge-small embeddings replace this when milestones are written in free text
+const feeds = (m, a) => (m.repos || []).includes(a[9]) || (!!a[10] && (m.linear || []).includes(a[10]))
+  || (m.keywords || []).some(w => w && kwRe(w).test((a[4] || '').toLowerCase()));
+function measure(m, d) {  // -> {pct, label, pace} or null; pace = % that should be done by now, on a straight line from created to due
+  const x = m.measure || {}, lp = d.linear_progress || {};
+  const pace = m.created && m.due ? 100 * (Date.now() - new Date(m.created)) / (new Date(m.due) - new Date(m.created)) : null;
+  if (x.type === 'linear') { const p = lp[x.source]; return p ? {pct: p.pct, pace, label: `${p.pct}% of Linear "${x.source}" done`} : {label: `Linear "${x.source}" not found`}; }
+  if (x.type === 'number' && +x.target) return {pct: 100 * (+x.current || 0) / +x.target, pace,
+    label: `${+x.current || 0} of ${+x.target} ${x.unit || ''} (reported${x.by ? ' by ' + x.by : ''}${x.at ? ', ' + ago(x.at) + ' ago' : ''})`};
+  return null;
+}
+function editMs(k) {
+  const d = D, m = k == null ? {} : MS.milestones[k], x = m.measure || {};
+  const repos = Object.keys(d.repo_project).sort((a, b) => (d.repo_last_commit[b] || '').localeCompare(d.repo_last_commit[a] || ''));
+  const lp = Object.keys(d.linear_progress || {}), lprojects = lp.filter(n => !n.includes(' / '));
+  const people = (d.people || []).map(p => p.name).filter(n => !/bot\b|\[bot\]/i.test(n)).sort();
+  const opts = (list, cur) => list.map(v => `<option${v === cur ? ' selected' : ''}>${esc(v)}</option>`).join('');
+  const checks = (name, list, cur) => `<div class="msx-list">${list.map(v => `<label><input type="checkbox" name="${name}" value="${esc(v)}"${(cur || []).includes(v) ? ' checked' : ''}> ${esc(v)}</label>`).join('')}</div>`;
+  $('msTitle').textContent = k == null ? 'New milestone' : 'Edit milestone';
+  $('msForm').innerHTML = `
+    <label class="f">Goal, in plain language<input name="goal" required maxlength="200" value="${esc(m.goal || '')}" placeholder="what done looks like"></label>
+    <div class="f2"><label class="f">Owner<select name="owner"><option value="">—</option>${opts(people, m.owner)}</select></label>
+      <label class="f">Due<input type="date" name="due" value="${esc(m.due || '')}"></label></div>
+    <h3>1 · How we measure it</h3>
+    <div class="f2"><label class="f">Measure<select name="mtype">${[['', 'not measured yet'], ['linear', 'Linear progress'], ['number', 'a number we report']].map(([v, t]) => `<option value="${v}"${(x.type || '') === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="f m-linear">Linear project or milestone<select name="msource"><option value="">choose one…</option>${opts(lp, x.source)}</select></label></div>
+    <div class="f3 m-number"><label class="f">Now<input name="mcur" type="number" step="any" value="${esc(x.current ?? '')}"></label>
+      <label class="f">Target<input name="mtarget" type="number" step="any" value="${esc(x.target ?? '')}"></label>
+      <label class="f">Unit<input name="munit" maxlength="20" value="${esc(x.unit || '')}" placeholder="TB, %, runs"></label></div>
+    <h3>2 · What it depends on</h3>
+    <label class="f">GitHub repos</label>${checks('repos', repos, m.repos)}
+    <label class="f">Linear projects</label>${checks('linear', lprojects, m.linear)}
+    <label class="f">Keywords <span class="sub">(comma separated, whole words, matched in PR, issue and Slack titles)</span><input name="keywords" value="${esc((m.keywords || []).join(', '))}"></label>
+    <h3>3 · Attention it gets now</h3><div id="msPreview" class="sub"></div>
+    <div class="f2" style="margin-top:14px"><label class="f">You are<select name="by" required><option value="">—</option>${opts(people, localStorage.getItem('genchi-me'))}</select></label></div>
+    <div class="acts"><button class="act primary" type="submit">Save</button>${k == null ? '' : '<button class="act" type="button" id="msDel">Delete</button>'}<span id="msErr" class="bad"></span></div>`;
+  const f = $('msForm'), val = () => {
+    const fd = new FormData(f), all = n => fd.getAll(n);
+    const mtype = fd.get('mtype'), num = mtype === 'number', changed = num && (fd.get('mcur') !== String(x.current ?? '') || x.type !== 'number');
+    return {id: m.id || Date.now().toString(36), goal: fd.get('goal').trim(), owner: fd.get('owner'), due: fd.get('due'),
+      repos: all('repos'), linear: all('linear'), keywords: fd.get('keywords').split(',').map(s => s.trim()).filter(Boolean),
+      measure: mtype === 'linear' ? {type: 'linear', source: fd.get('msource')} : num ? {type: 'number', current: +fd.get('mcur'), target: +fd.get('mtarget'), unit: fd.get('munit'),
+        by: changed ? fd.get('by') : x.by, at: changed ? new Date().toISOString() : x.at} : {},
+      created: m.created || new Date().toISOString().slice(0, 10), edited_by: fd.get('by'), edited_at: new Date().toISOString()};
+  };
+  const preview = () => {
+    const v = val(), fed = liveAsks(d).filter(a => feeds(v, a)), wk = new Date(Date.now() - 7 * DAY).toISOString();
+    f.querySelector('.m-linear').style.display = v.measure.type === 'linear' ? '' : 'none';
+    f.msource.required = v.measure.type === 'linear';
+    f.querySelector('.m-number').style.display = v.measure.type === 'number' ? '' : 'none';
+    const ppl = d3.rollups(fed, g => g.length, a => a[1]).sort((a, b) => b[1] - a[1]);
+    $('msPreview').innerHTML = `<b>${fed.length}</b> open asks would feed it (${d3.rollups(fed, g => g.length, a => a[0]).map(([s, n]) => `${n} ${{pr: 'PR', linear: 'Linear', slack: 'Slack', commit: 'commit batch'}[s]}`).join(', ') || 'none'})
+      · <b>${(d.commit_list || []).filter(c => c[0] >= wk && v.repos.includes(c[1])).length}</b> commits in its repos in 7 days<br>
+      people: ${ppl.map(([p, n]) => `${esc(p)} ${n}`).join(' · ') || '<span class="warn">nobody</span>'}`;
+  };
+  f.oninput = preview; preview();
+  const save = async list => {
+    const r = await fetch('milestones.json', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({rev: MS.rev, milestones: list})});
+    const j = keepHere(r) ? {rev: MS.rev, milestones: list} : await r.json().catch(() => ({error: 'save failed (' + r.status + ')'}));
+    if (r.status === 409) { MS = j.current; renderAttention(D); $('msErr').textContent = 'Someone else saved first. Their version is loaded; reopen and redo your change.'; return; }
+    if (!r.ok && !keepHere(r)) { $('msErr').textContent = j.error || 'save failed'; return; }
+    MS = j; renderAttention(D); $('msDlg').close();
+  };
+  f.onsubmit = e => { e.preventDefault(); const v = val(); localStorage.setItem('genchi-me', v.edited_by);
+    const list = [...MS.milestones]; k == null ? list.push(v) : list.splice(k, 1, v); save(list); };
+  if ($('msDel')) $('msDel').onclick = () => confirm(`Delete "${m.goal}"?`) && save(MS.milestones.filter((_, i) => i !== k));
+  $('msDlg').showModal();
+}
+
+const nCommits = a => a[0] === 'commit' ? parseInt(a[8].find(f => / commits?$/.test(f))) || 1 : 0;
+// The popup for one token: what it is, why it ranks there, and the actions that close it.
+let TOKS = [], TOKCTX = {};
+document.addEventListener('click', e => { const el = e.target.closest('[data-tok]'); if (!el) return; e.preventDefault(); openTok(TOKS[+el.dataset.tok]); });
+function openTok(t) {
+  const [src, person, verb, ref, title, url, since, rel, flags] = t.a, mss = t.a.m, ms = TOKCTX.ms;
+  const pr = src === 'pr' && D.prs.find(p => p.ref === ref), is = src === 'linear' && D.issues.find(i => i.ref === ref);
+  const checkable = src === 'pr' || src === 'commit', vd = checkable && verdictOf(t.a), trace = (D.traces || {})[ref] || [];
+  const btn = (href, txt, primary) => href ? `<a class="act${primary ? ' primary' : ''}" href="${esc(href)}" target="_blank">${txt}</a>` : '';
+  const prompt = {pr: `Review ${D.org}/${ref.replace('#', ' PR #')} (${url}). Check it does what it claims: "${pr && pr.claim || title}". ${pr && pr.proof ? `The PR says it was checked like this, confirm it yourself: "${pr.proof}". ` : 'The PR does not say how to prove it, so work out a check and run it. '}Then give a verdict, VERIFIED or BROKEN, with the evidence.`,
+    linear: `Look at Linear issue ${ref} (${url}): "${title}". Tell me whether it is done, blocked, or should be closed, using the linked PRs and repo history.`,
+    slack: `Draft a reply to this Slack message in ${ref}: ${title}`,
+    commit: `Review the ${nCommits(t.a)} commits my agent pushed to ${D.org}/${ref.replace('@', ' branch ')} since ${since.slice(0, 10)} (${url}) without a PR. Read each diff, run the tests, and list anything that is wrong, risky, or should be reverted.`}[src];
+  const actions = {
+    pr: [btn(url + '/files', ({review: 'Review the diff', land: 'Read the diff', fix: 'See what to fix'})[verb] || 'Verify the diff', 1), btn(url + '/checks', 'Checks'), btn(url, 'Open PR')],
+    linear: [btn(url, verb === 'move or close' ? 'Move or close in Linear' : 'Start or drop in Linear', 1)],
+    slack: [btn(url, 'Reply in Slack', 1)],
+    commit: [btn(url, 'Review the commits', 1)]}[src].join('');
+  const facts = pr ? [['repo', pr.repo], ['author', `${pr.author_person || pr.author}${pr.author_type === 'agent' ? ' <span class="agent">· agent</span>' : ''}`],
+      ['checks', pr.checks === 'FAILURE' ? '<span class="bad">failing</span>' : pr.checks === 'SUCCESS' ? '<span class="ok">passing</span>' : 'none'],
+      ['size', `<span class="ok">+${pr.additions || 0}</span> <span class="bad">−${pr.deletions || 0}</span>`],
+      ['reviewed', pr.first_review ? `yes, ${ago(pr.first_review)} ago` : '<span class="warn">no human review</span>'], ['Linear', (pr.linear || []).join(', ') || '—']]
+    : is ? [['state', esc(is.state)], ['project', esc(is.linear_project || is.project || '—')], ['PRs', (is.prs || []).join(', ') || '<span class="warn">none</span>'], ['assignee', esc(is.assignee || '—')]]
+    : src === 'commit' ? (() => { const cs = (D.commit_list || []).filter(c => c[2] === person && c[3] === 'agent' && c[1] + c[6] === ref && c[0] >= since);
+        return [['repo', esc(ref.split('@')[0])], ['branch', esc(ref.split('@')[1])], ['commits', `${nCommits(t.a)} by ${esc(person)}'s agent, none through a PR`],
+          ['latest', cs.slice(0, 5).map(c => `<a class="mono" href="${D.config.web}/${D.org}/${esc(c[1])}/commit/${esc(c[4])}" target="_blank">${esc(c[4].slice(0, 7))}</a> ${esc(c[5])}`).join('<br>') || '—']]; })()
+    : [['channel', esc(ref)], ['to', esc(person)]];
+  $('askTitle').textContent = `${verb} · ${ref}`;
+  $('askBody').innerHTML = `<p style="font-size:15px">${esc(title)}</p>
+    <p class="sub">${{pr: 'Pull request', linear: 'Linear issue', slack: 'Slack mention', commit: 'Agent commits with no PR'}[src]} · waiting ${ago(since)} (since ${since.slice(0, 10)}) · for <b>${esc(person)}</b></p>
+    ${mss.length ? `<p>Feeds <b>${mss.map(k => esc(ms[k].goal)).join('</b>, <b>')}</b></p>` : ''}
+    <div class="acts">${actions}<button class="act" id="copyPrompt">Hand to an agent (copy prompt)</button></div>
+    ${checkable ? `<h3>Claim</h3><div class="quote">${esc(pr && pr.claim || title)}</div>
+      ${pr ? `<h3>Proof offered in the PR</h3>${pr.proof ? `<div class="quote">${esc(pr.proof)}</div>` : '<p class="warn" style="margin:0">None found. The PR has no test or verification section.</p>'}` : ''}
+      <h3>Does it work? <span class="vd ${vd.state}">${vd.state}</span></h3>
+      ${vd.v ? `<p class="sub" style="margin:0 0 6px">${esc(vd.v.by)}, ${ago(vd.v.at)} ago: ${esc(vd.v.evidence)}</p>` : ''}
+      ${vd.stale ? `<p class="warn" style="margin:0 0 6px">${esc(vd.stale.by)} marked it ${vd.stale.verdict} ${ago(vd.stale.at)} ago, but the code has changed since.</p>` : ''}
+      <form id="vForm"><textarea name="evidence" required maxlength="2000" rows="2" placeholder="What did you run or see? e.g. ran the tests, loaded the page, link to a log" aria-label="Evidence"></textarea>
+        <div class="acts" style="margin-top:6px"><select name="by" required aria-label="You are"><option value="">you are…</option>${(D.people || []).map(p => p.name).filter(n => !/bot\b|\[bot\]/i.test(n)).sort().map(n => `<option${n === localStorage.getItem('genchi-me') ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select>
+        <button class="act" value="verified">It works</button><button class="act" value="broken">It's broken</button><span id="vErr" class="bad"></span></div></form>` : ''}
+    ${trace.length ? `<h3>Trace · ${trace.length} events</h3><div class="trace">${trace.map(e => `<div class="ev ${e[3]}"><span class="sub">${new Date(e[0]).toLocaleString([], {month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'})} · ${esc(e[1])} · <span class="${e[3]}">${esc(e[2])}${e[3] === 'agent' ? ' (agent)' : ''}</span></span><div>${e[5] ? `<a href="${esc(e[5])}" target="_blank">${esc(e[4])}</a>` : esc(e[4])}</div></div>`).join('')}</div>` : ''}
+    <h3>What it is</h3><table>${facts.map(([k, v]) => `<tr><td class="sub">${k}</td><td>${v}</td></tr>`).join('')}</table>
+    <h3>Why it ranks #${t.rank} of ${TOKCTX.total(person)} · ${(100 * t.w).toFixed(1)}% of ${esc(first(person))}'s attention</h3>
+    <table>${t.parts.map(([k, v]) => `<tr><td class="sub">${k}</td><td class="n">${v.toFixed(2)}</td><td style="width:60%"><i class="wbar src-${src}" style="width:${Math.max(1, 40 * v)}px"></i></td></tr>`).join('')}
+      <tr><td class="sub">score ÷ T (${TOKCTX.T})</td><td class="n"><b>${t.z.toFixed(2)}</b></td><td class="sub">softmax over their ${TOKCTX.total(person)} tokens → ${(100 * t.w).toFixed(1)}%</td></tr></table>`;
+  if (checkable) $('vForm').onsubmit = async e => { e.preventDefault();
+    const f = e.target, by = f.by.value; localStorage.setItem('genchi-me', by);
+    f.querySelectorAll('button').forEach(b => b.disabled = true);
+    const err = await sendVerdict({key: vkey(t.a), ref, sha: t.a[11] || '', verdict: e.submitter.value, evidence: f.evidence.value, by});
+    f.querySelectorAll('button').forEach(b => b.disabled = false);
+    err ? $('vErr').textContent = err : $('askDlg').close(); };
+  // navigator.clipboard exists only on https/localhost; the board is plain http on the tailnet, so copy from a
+  // textarea inside the dialog (the dialog is the top layer, so it must live there) and leave it visible as a fallback
+  $('copyPrompt').onclick = () => {
+    let ta = $('promptText');
+    if (!ta) { ta = document.createElement('textarea'); ta.id = 'promptText'; ta.readOnly = true; ta.rows = 4; ta.value = prompt;
+      ta.style.cssText = 'width:100%;margin-top:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px;font:12px ui-monospace,monospace';
+      $('copyPrompt').closest('.acts').after(ta); }
+    ta.focus(); ta.select();
+    const done = ok => $('copyPrompt').textContent = ok ? 'Copied ✓' : 'Select and copy below';
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(prompt).then(() => done(true), () => done(document.execCommand('copy')));
+    else done(document.execCommand('copy'));
+  };
+  $('askDlg').showModal();
+}
+$('temp').oninput = () => { $('tempV').textContent = (+$('temp').value).toFixed(1); D && renderAttention(D); };
+$('helpBtn').onclick = () => $('help').showModal();
+$('helpClose').onclick = () => $('help').close();
+$('help').addEventListener('click', e => { if (e.target === $('help')) $('help').close(); });  // click outside the panel
+const VIEWS = ['observe', 'attention', 'andon'];
+const setView = v => { if (!VIEWS.includes(v)) v = 'observe'; VIEWS.forEach(x => $('view-' + x).hidden = x !== v);
+  document.querySelectorAll('.lc-btn').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  document.querySelectorAll('.views button').forEach(b => b.classList.toggle('on', b.dataset.view === v)); localStorage.setItem('genchi-view', v); };
+
+// A person's work on one repo, from the data we already have: PRs, commits (with where they landed), Slack, Linear.
+function openPerson(name, repo) {
+  const d = D, gh = `${D.config.web}/${D.org}/${repo}`;
+  const prs = d.prs.filter(p => p.repo === repo && p.author_person === name).sort((a, b) => b.opened < a.opened ? -1 : 1);
+  const commits = (d.commit_list || []).filter(c => c[1] === repo && c[2] === name);
+  const msgs = d.msgs.filter(m => m.project === repo && m.actor === name && m.type === 'human');
+  const issues = d.issues.filter(i => i.project === repo && i.assignee === name);
+  const state = p => p.merged ? `merged ${ago(p.merged)} ago` : p.closed ? 'closed' : `<span class="warn">open</span>`;
+  const review = p => !p.merged ? '' : p.human_review && p.checks === 'SUCCESS' ? '<span class="ok">reviewed + CI</span>'
+    : p.human_review ? 'reviewed, no CI' : p.checks === 'SUCCESS' ? 'CI only' : '<span class="bad">no review, no CI</span>';
+  const where = w => w.startsWith('#') ? `<a href="${gh}/pull/${w.slice(1)}" target="_blank">PR ${esc(w)}</a>` : esc(w.slice(1));
+  const tbl = (cols, rows) => `<div class="dlg-scroll"><table><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+  $('personTitle').textContent = `${name} · ${repo}`;
+  $('personBody').innerHTML =
+    `<p class="sub">Last ${W.n} days · ${prs.length} PRs · ${commits.length} commits · ${msgs.length} Slack messages · ${issues.length} Linear issues</p>` +
+    (prs.length || commits.length ? '' : `<p class="warn" style="margin-top:10px">No commits or PRs on ${esc(repo)}. Listed on the card because of their ${[msgs.length && 'Slack messages', issues.length && 'Linear issues'].filter(Boolean).join(' and ') || 'activity'} about it.</p>`) +
+    (prs.length ? `<h3>Pull requests</h3>` + tbl(['opened', 'PR', 'title', 'state', 'checked'], prs.map(p =>
+      `<tr><td>${p.opened.slice(0, 10)}</td><td><a href="${esc(p.url)}" target="_blank">#${esc(p.ref.split('#')[1])}</a></td><td>${esc(p.title)}</td><td>${state(p)}</td><td>${review(p)}</td></tr>`)) : '') +
+    (commits.length ? `<h3>Commits</h3>` + tbl(['date', 'commit', 'message', 'landed'], commits.map(c =>
+      `<tr><td>${c[0].slice(0, 10)}</td><td><a class="mono" href="${gh}/commit/${esc(c[4])}" target="_blank">${esc(c[4].slice(0, 7))}</a></td><td>${esc(c[5])}${c[3] === 'agent' ? ' <span class="agent">· agent</span>' : ''}</td><td>${where(c[6])}</td></tr>`)) : '') +
+    (msgs.length ? `<h3>Slack</h3><p>${d3.rollups(msgs, v => v.length, m => m.channel).sort((a, b) => b[1] - a[1]).map(([c, n]) => `${esc(c)} <b>${n}</b>`).join(' · ')}</p>` : '') +
+    (issues.length ? `<h3>Linear</h3>` + tbl(['issue', 'title', 'state'], issues.map(i =>
+      `<tr><td><a href="${esc(i.url)}" target="_blank">${esc(i.ref)}</a></td><td>${esc(i.title)}</td><td>${esc(i.state)}</td></tr>`)) : '');
+  $('personDlg').showModal();
+}
+$('personDlg') && $('personDlg').addEventListener('click', e => { if (e.target === $('personDlg')) $('personDlg').close(); });
+$('drillDlg').addEventListener('click', e => { if (e.target === $('drillDlg')) $('drillDlg').close(); });
+$('msDlg').addEventListener('click', e => { if (e.target === $('msDlg')) $('msDlg').close(); });
+$('askDlg').addEventListener('click', e => { if (e.target === $('askDlg')) $('askDlg').close(); });
+let shownFocus = null;
+let D, focus = null;   // focus = project name, NONE, or null for everything
+const inFocus = p => focus === null || proj(p) === focus;
+
+fetch('data.json', {cache: 'no-store'}).then(r => r.json()).then(d => {
+  D = d; STANDARD = d.config.standards;
+  const [, name, jp] = d.config.title.match(/^(.*?)\s*([\u3000-\u9fff]*)$/);
+  document.title = d.config.title; $('brand').textContent = name; $('brandJp').textContent = jp; $('brandTag').textContent = d.config.tagline;
+  if (!localStorage.getItem('genchi-theme')) setTheme(d.config.theme, false);
+  // a team without Linear or Slack doesn't get empty sections about them
+  ['linear', 'slack'].filter(s => !d.sources.includes(s)).forEach(s => { document.body.classList.add('no-' + s);
+    for (let el = $('sec-' + s); el; el = el.nextElementSibling) { if (el.tagName === 'H2' && el.id !== 'sec-' + s) break; el.style.display = 'none'; }
+    document.querySelectorAll(`[data-go="sec-${s}"]`).forEach(x => x.style.display = 'none'); });
+  if (d.config.demo) { $('demoNote').hidden = false;  // demo links lead nowhere real, so say where they would go
+    document.addEventListener('click', e => { const a = e.target.closest('a[target="_blank"]'); if (!a) return; e.preventDefault(); e.stopPropagation();
+      $('demoNote').innerHTML = `Demo: that link would open <b>${esc(a.href)}</b>`; }, true); }
+  W = {start: new Date(d.since).getTime(), n: Math.max(1, Math.ceil((Date.now() - new Date(d.since)) / DAY))};
+  D.prs.forEach(p => p.inWindow = !!p.merged && p.merged >= d.since);
+  $('meta').textContent = `${d.org} · since ${d.since.slice(0,10)} · generated ${d.generated.replace('T',' ')}`;
+  render();
+  renderAndon(d);
+  const get = (f, dflt) => fetch(f, {cache: 'no-store'}).then(r => r.ok ? r.json() : dflt).catch(() => dflt);
+  Promise.all([get('milestones.json', MS), get('verdicts.json', {verdicts: []})]).then(([m, v]) => { MS = m; VERDICTS = v.verdicts; renderAttention(d); });
+  setView(localStorage.getItem('genchi-view') || 'observe');
+});
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+document.querySelectorAll('.lc-btn[data-go]').forEach(b => b.addEventListener('click', () => setView('observe'), true));
+// scroll spy: highlight the nav item of the section in view
+const spy = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting || $('view-observe').hidden) return;
+  document.querySelectorAll('.lc-btn').forEach(b => b.classList.toggle('on', b.dataset.go === e.target.id)); }), {rootMargin: '-90px 0px -70% 0px'});
+document.querySelectorAll('h2[id^="sec-"]').forEach(h => spy.observe(h));
+
+// ---- drill-down: the rows behind a panel. DRILL is rebuilt by render(), so it always matches the project shown.
+let DRILL = {};
+const span = (a, z) => a && z && z >= a ? hours(a, z) : null;
+const tcol = (name, a, z) => [name, p => dur(span(p[a], p[z])), p => span(p[a], p[z]) ?? -1, 1];
+const PR_COLS = [
+  ['when', p => p.merged ? `merged ${ago(p.merged)} ago` : p.closed ? 'closed' : '<span class="warn">open</span>', p => p.merged || p.opened],
+  ['PR', p => `<a href="${esc(p.url)}" target="_blank">${esc(p.ref)}</a>`, p => p.ref],
+  ['title', p => esc(p.title), p => p.title],
+  ['author', p => `<span class="${p.author_type}">${esc(p.author_person || p.author)}${p.author_type === 'agent' ? ' · agent' : ''}</span>`, p => p.author_person || p.author],
+  tcol('to review', 'opened', 'first_review'), tcol('review → merge', 'first_review', 'merged'), tcol('open → merge', 'opened', 'merged'),
+  ['CI', p => p.checks === 'SUCCESS' ? '<span class="ok">passed</span>' : p.checks === 'FAILURE' ? '<span class="bad">failed</span>' : '<span class="sub">none</span>', p => p.checks],
+  ['human review', p => p.human_review ? '<span class="ok">yes</span>' : '<span class="bad">no</span>', p => +p.human_review],
+];
+const ISSUE_COLS = [
+  ['updated', i => ago(i.updated || i.created) + ' ago', i => i.updated || i.created],
+  ['issue', i => `<a href="${esc(i.url)}" target="_blank">${esc(i.ref)}</a>`, i => i.ref],
+  ['title', i => esc(i.title), i => i.title], ['status', i => esc(i.state), i => i.state], ['who', i => esc(i.assignee || '—'), i => i.assignee || ''],
+  ['PRs', i => esc(i.prs.join(', ')) || '—', i => i.prs.length],
+];
+function openDrill(key) {
+  const x = DRILL[key]; if (!x) return;
+  $('drillTitle').textContent = `${x.title} · ${focus || 'all projects'}`;
+  $('drillNote').textContent = `${x.note} · last ${W.n} days`;
+  let pick = null;
+  const groups = x.by ? topN(count(x.rows, x.by), 14) : [];
+  const draw = () => {
+    // chips narrow the list by project; pointless when there is only one
+    $('drillChips').innerHTML = groups.length > 1 ? [['All', x.rows.length], ...groups].map(([g, n], i) => `<button class="act${(i ? g : null) === pick ? ' on' : ''}" data-g="${i}">${esc(g)} <b>${n}</b></button>`).join('') : '';
+    $('drillChips').querySelectorAll('button').forEach(c => c.onclick = () => { const i = +c.dataset.g; pick = i ? groups[i - 1][0] : null; draw(); });
+    const rows = x.rows.filter(r => pick === null || x.by(r) === pick);
+    if (rows.length) table($('drillTable'), x.cols, rows, x.sort || 0); else $('drillTable').innerHTML = '<tr><td class="sub">Nothing here in this window.</td></tr>';
+  };
+  draw(); $('drillDlg').showModal(); document.querySelector('.drill-scroll').scrollTop = 0;
+}
+function render() {
+  const d = D;
+  renderProjects(d);
+  const prs = d.prs.filter(p => inFocus(p.project));
+  const issues = d.issues.filter(i => inFocus(i.project));
+  const msgs = d.msgs.filter(m => inFocus(m.project));
+  const direct = Object.fromEntries(Object.entries(d.direct).filter(([repo]) => inFocus(d.repo_project[repo])));
+  const feed = d.feed.filter(e => inFocus(e[7]));
+  $('filterNote').innerHTML = focus === null ? '' : `· showing <b>${esc(focus)}</b> · <a href="#" id="clear">show all</a>`;
+  if ($('clear')) $('clear').onclick = e => { e.preventDefault(); focus = null; render(); };
+  // the bar that stays on screen saying which project the numbers are for
+  const names = [...Object.keys(d.repo_project).sort((a, b) => a.localeCompare(b)), NONE];
+  $('focusSel').innerHTML = `<option value="">All projects</option>` + names.map(n => `<option${n === focus ? ' selected' : ''}>${esc(n)}</option>`).join('');
+  $('focusSel').onchange = e => { focus = e.target.value || null; render(); };
+  $('focusClear').hidden = focus === null; $('focusClear').onclick = () => { focus = null; render(); };
+  $('focusBar').classList.toggle('on', focus !== null); $('view-observe').classList.toggle('focused', focus !== null);
+  document.querySelectorAll('.fname').forEach(x => x.textContent = focus || '');
+  if (shownFocus !== focus) { shownFocus = focus; [$('focusBar'), $('tiles'), $('flow')].forEach(x => { x.classList.remove('flash'); void x.offsetWidth; x.classList.add('flash'); }); }
+
+  const merged = prs.filter(p => p.inWindow);
+  const looked = p => p.human_review, verified = p => p.checks === 'SUCCESS';
+  const dl = d.direct_list.filter(x => inFocus(d.repo_project[x[1]]));
+
+  // ---- tiles: number, 30-day daily trend, change vs prior week
+  const red = merged.filter(p => !looked(p) && !verified(p));
+  const agentPRs = prs.filter(p => p.author_type === 'agent');
+  $('tiles').innerHTML = [
+    ['Merged PRs', merged.length, daily(merged.map(p => p.merged)), '#9aa0aa'],
+    ['No review, no CI', `${red.length} <small>${pct(red.length, merged.length)} of merged</small>`, daily(red.map(p => p.merged)), '#ff5a5a'],
+    ['Agent-authored PRs', `${pct(agentPRs.length, prs.length)}`, daily(agentPRs.map(p => p.opened)), '#a58bff'],
+    ['Commits straight to main', dl.length, daily(dl.map(x => x[0])), '#f0a63a'],
+    ['Slack messages', msgs.length, daily(msgs.map(m => m.ts)), '#e24d8b'],
+  ].map(([k, v, vals, c], i) => `<button class="tile" data-drill="t${i}"><span class="k">${k}${focus ? ` <span class="fname">${esc(focus)}</span>` : ''}</span><b>${v}</b>${spark(vals, c)}<span class="chg">${wow(vals)}</span></button>`).join('');
+
+  // ---- PR flow: opened -> first human review -> merged (medians over merged PRs)
+  const reviewedFirst = merged.filter(p => p.first_review && p.first_review <= p.merged);
+  const tReview = median(reviewedFirst.map(p => hours(p.opened, p.first_review)));
+  const tMergeAfter = median(reviewedFirst.map(p => hours(p.first_review, p.merged)));
+  const tMerge = median(merged.map(p => hours(p.opened, p.merged)));
+  const unreviewed = merged.length - reviewedFirst.length;
+  $('flow').innerHTML = `
+    <button data-drill="f0" class="st"><b>${merged.length}</b><span>PRs opened → merged</span></button>
+    <button data-drill="f1" class="arr"><b>${dur(tReview)}</b><i>to first human review</i></button>
+    <button data-drill="f2" class="st"><b>${reviewedFirst.length}</b><span>reviewed before merge (${pct(reviewedFirst.length, merged.length)})</span></button>
+    <button data-drill="f3" class="arr"><b>${dur(tMergeAfter)}</b><i>review → merge</i></button>
+    <button data-drill="f4" class="st"><b>${dur(tMerge)}</b><span>median open → merge</span></button>
+    <button data-drill="f5" class="st" style="border-color:#ff5a5a66;margin-left:28px"><b style="color:var(--bad)">${unreviewed}</b><span>merged with no human review first (${pct(unreviewed, merged.length)})</span></button>`;
+
+
+  // ---- every panel opens the rows behind its number
+  const unrev = merged.filter(p => !reviewedFirst.includes(p));
+  const shaOf = new Map((d.commit_list || []).filter(c => c[6][0] === '@').map(c => [c[0] + c[1] + c[2], c]));
+  const chan = Object.values(msgs.reduce((m, x) => { const c = m[x.channel] ??= {channel: x.channel, n: 0, human: 0, who: {}, last: ''}; c.n++;
+    if (x.type === 'human') { c.human++; c.who[x.actor] = (c.who[x.actor] || 0) + 1; } if (x.ts > c.last) c.last = x.ts; return m; }, {}));
+  const issueDrill = (title, note, rows) => ({title, note, rows, cols: ISSUE_COLS, by: i => proj(i.project)});
+  const prDrill = (title, note, rows, sort) => ({title, note, rows, cols: PR_COLS, by: p => p.repo, sort});
+  const slackDrill = {title: 'Slack messages', note: `${msgs.length} messages in ${chan.length} channels`, rows: chan, sort: 1, cols: [
+    ['channel', c => esc(c.channel), c => c.channel], ['messages', c => c.n, c => c.n, 1], ['from people', c => `${c.human} (${pct(c.human, c.n)})`, c => c.human, 1],
+    ['who talks most', c => topN(c.who, 4).map(([n, k]) => `${esc(n)} ${k}`).join(', ') || '<span class="sub">only bots and agents</span>', c => Object.keys(c.who).length],
+    ['last', c => ago(c.last) + ' ago', c => c.last]]};
+  DRILL = {
+    t0: prDrill('Merged PRs', `${merged.length} merged`, merged),
+    t1: prDrill('No review, no CI', `${red.length} of ${merged.length} merged PRs had no human review and no passing CI`, red),
+    t2: prDrill('Agent-authored PRs', `${agentPRs.length} of ${prs.length} PRs were written by an agent`, agentPRs),
+    t3: {title: 'Commits straight to main', note: `${dl.length} commits with no PR`, rows: dl, by: c => c[1], cols: [
+      ['when', c => ago(c[0]) + ' ago', c => c[0]], ['repo', c => esc(c[1]), c => c[1]],
+      ['commit', c => { const x = shaOf.get(c[0] + c[1] + c[2]); return x ? `<a class="mono" href="${D.config.web}/${D.org}/${esc(c[1])}/commit/${esc(x[4])}" target="_blank">${esc(x[4].slice(0, 7))}</a> ${esc(x[5])}` : '—'; }, c => (shaOf.get(c[0] + c[1] + c[2]) || [])[5] || ''],
+      ['who', c => `<span class="${c[3]}">${esc(c[2])}${c[3] === 'agent' ? ' · agent' : ''}</span>`, c => c[2]]]},
+    t4: slackDrill,
+    f0: prDrill('PRs opened → merged', `${merged.length} merged`, merged),
+    f1: prDrill('Wait for the first human review', `median ${dur(tReview)} · slowest first`, reviewedFirst, 4),
+    f2: prDrill('Reviewed before merge', `${reviewedFirst.length} of ${merged.length} merged PRs`, reviewedFirst),
+    f3: prDrill('From first review to merge', `median ${dur(tMergeAfter)} · slowest first`, reviewedFirst, 5),
+    f4: prDrill('From open to merge', `median ${dur(tMerge)} · slowest first`, merged, 6),
+    f5: prDrill('Merged with no human review first', `${unrev.length} of ${merged.length} merged PRs`, unrev),
+    p0: issueDrill('Linear issues', `${issues.length} issues active in the window`, issues),
+    p1: issueDrill('Linear issues by status', `${issues.length} issues active in the window`, issues),
+    p2: issueDrill('Linear issues in progress', 'started and not finished', issues.filter(i => i.type === 'started')),
+    p3: slackDrill, p4: slackDrill,
+  };
+  document.querySelectorAll('#tiles [data-drill], #flow [data-drill]').forEach(x => x.onclick = () => openDrill(x.dataset.drill));
+  document.querySelectorAll('.ptitle').forEach((x, i) => { x.setAttribute('role', 'button'); x.tabIndex = 0; x.onclick = () => openDrill('p' + i);
+    x.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDrill('p' + i); } }; });
+
+  // ---- the 2x2
+  const cells = {
+    'looked+verified':   merged.filter(p => looked(p) && verified(p)),
+    'looked+unverified': merged.filter(p => looked(p) && !verified(p)),
+    'nobody+verified':   merged.filter(p => !looked(p) && verified(p)),
+    'nobody+unverified': merged.filter(p => !looked(p) && !verified(p)),
+  };
+  const cell = (k, cls, note) => `<button class="cell ${cls}" data-k="${k}"><b>${cells[k].length}</b><span class="sub">${pct(cells[k].length, merged.length)} · ${note}</span></button>`;
+  $('grid').innerHTML = `<div></div><div class="h">CI passed</div><div class="h">no CI / CI failed</div>
+    <div class="h">Human looked</div>${cell('looked+verified','green','done right')}${cell('looked+unverified','','looked, trusted it')}
+    <div class="h">Nobody looked</div>${cell('nobody+verified','','machine only')}${cell('nobody+unverified','red','no review, no CI')}`;
+  $('cellList').replaceChildren();
+  $('grid').querySelectorAll('.cell').forEach(b => b.onclick = () => {
+    $('grid').querySelectorAll('.cell').forEach(x => x.classList.toggle('sel', x === b));
+    const t = document.createElement('table'); $('cellList').replaceChildren(t);
+    table(t, [
+      ['merged', p => ago(p.merged) + ' ago', p => p.merged],
+      ['PR', p => `<a href="${esc(p.url)}" target="_blank">${esc(p.ref)}</a>`, p => p.ref],
+      ['title', p => esc(p.title), p => p.title],
+      ['project', p => esc(proj(p.project)), p => proj(p.project)],
+      ['author', p => `<span class="${p.author_type}">${esc(p.author)} · ${p.author_type}</span>`, p => p.author_type + p.author],
+      ['size', p => `+${p.additions} −${p.deletions}`, p => p.additions + p.deletions, 1],
+      ['CI', p => `<span class="${p.checks==='SUCCESS'?'ok':p.checks==='FAILURE'?'bad':'unknown'}">${p.checks}</span>`, p => p.checks],
+      ['review', p => p.rubber_stamp ? '<span class="warn">approve, no comment</span>' : p.human_review ? 'human' : p.any_review ? '<span class="agent">agent/bot only</span>' : '<span class="bad">none</span>', p => +p.human_review],
+      ['Linear', p => esc(p.linear.join(' ')), p => p.linear.length],
+    ], cells[b.dataset.k]);
+  });
+
+  // ---- repos
+  const repos = {};
+  const R = n => repos[n] ??= {repo: n, opened: 0, merged: 0, agent: 0, looked: 0, ci: 0, nobody: 0, direct: 0, directAgent: 0};
+  prs.forEach(p => { const r = R(p.repo); r.opened++; if (p.author_type === 'agent') r.agent++;
+    if (p.inWindow) { r.merged++; if (looked(p)) r.looked++; if (verified(p)) r.ci++; if (!looked(p) && !verified(p)) r.nobody++; } });
+  Object.entries(direct).forEach(([n, c]) => { const r = R(n); r.direct = Object.values(c).reduce((a, b) => a + b, 0); r.directAgent = c.agent || 0; });
+  table($('repos'), [
+    ['repo', r => esc(r.repo), r => r.repo],
+    ['project', r => esc(proj(d.repo_project[r.repo])), r => proj(d.repo_project[r.repo])],
+    ['PRs', r => r.opened, r => r.opened, 1],
+    ['agent-authored', r => pct(r.agent, r.opened), r => r.opened ? r.agent / r.opened : -1, 1],
+    ['merged', r => r.merged, r => r.merged, 1],
+    ['human looked', r => pct(r.looked, r.merged), r => r.merged ? r.looked / r.merged : -1, 1],
+    ['CI passed', r => pct(r.ci, r.merged), r => r.merged ? r.ci / r.merged : -1, 1],
+    ['no review, no CI', r => r.nobody ? `<span class="bad">${r.nobody}</span>` : '0', r => r.nobody, 1],
+    ['direct commits', r => r.direct ? `${r.direct} <span class="sub">(${pct(r.directAgent, r.direct)} agent)</span>` : '0', r => r.direct, 1],
+  ], Object.values(repos), 2);
+  toggle($('repoToggle'), $('repos'));
+
+  // chart first: merged PRs per repo, split into the four boxes; most "nobody knows" on top
+  const box = p => looked(p) ? (verified(p) ? 0 : 1) : (verified(p) ? 2 : 3);
+  const repoRows = Object.values(repos).filter(r => r.merged && r.repo in d.repo_project).map(r => {
+    const segs = [0, 0, 0, 0]; merged.filter(p => p.repo === r.repo).forEach(p => segs[box(p)]++);
+    return {key: r.repo, label: r.repo, total: r.merged, segs};
+  }).sort((a, b) => b.segs[3] - a.segs[3] || b.total - a.total);
+  const drill = r => {
+    repoSel = repoSel === r.key ? null : r.key;
+    hbars($('repoChart'), $('repoLegend'), BOX, repoRows, 'abs', drill, repoSel);
+    if (!repoSel) return $('repoDrill').replaceChildren();
+    const t = document.createElement('table'); $('repoDrill').replaceChildren(t);
+    table(t, [
+      ['merged', p => ago(p.merged) + ' ago', p => p.merged],
+      ['PR', p => `<a href="${esc(p.url)}" target="_blank">${esc(p.ref)}</a>`, p => p.ref],
+      ['title', p => esc(p.title), p => p.title],
+      ['box', p => `<span style="color:${BOX[box(p)][1]}">${BOX[box(p)][0]}</span>`, p => box(p)],
+      ['author', p => `<span class="${p.author_type}">${esc(p.author)} · ${p.author_type}</span>`, p => p.author],
+      ['Linear', p => esc(p.linear.join(' ')), p => p.linear.length],
+    ], merged.filter(p => p.repo === repoSel), 3);
+  };
+  const dlF = (d.branch_list || []).filter(x => inFocus(d.repo_project[x[1]]));
+  const cr = {};
+  dl.forEach(c => (cr[c[1]] ??= [0, 0])[0]++); dlF.forEach(c => (cr[c[1]] ??= [0, 0])[1]++);
+  hbars($('commitChart'), $('commitLegend'), [['straight to main', '#f0a63a'], ['on branches, no PR yet', '#e24d8b']],
+    Object.entries(cr).filter(([repo]) => repo in d.repo_project).map(([repo, segs]) => ({key: repo, label: repo, total: segs[0] + segs[1], segs})).sort((a, b) => b.total - a.total), 'abs');
+  repoSel = null;
+  hbars($('repoChart'), $('repoLegend'), BOX, repoRows, 'abs', drill, repoSel);
+  $('repoDrill').replaceChildren();
+
+  renderPeople(d);
+
+  // ---- linear
+  const byType = count(issues, i => i.type);
+  const doneNoPR = issues.filter(i => i.type === 'completed' && !i.prs.length).length;
+  $('linear').innerHTML = `<div class="row" style="margin-bottom:10px">${['backlog','unstarted','started','completed','canceled']
+    .map(t => `<div class="stat"><b>${byType[t] || 0}</b><span>${t}</span></div>`).join('')}</div>
+    <p class="sub" style="margin-bottom:10px">${doneNoPR} of ${byType.completed || 0} done issues have no PR.</p>`;
+  const lt = document.createElement('table'); $('linear').append(lt);
+  table(lt, [
+    ['in progress', i => `<a href="${esc(i.url)}" target="_blank">${esc(i.ref)}</a> ${esc(i.title)}`, i => i.ref],
+    ['who', i => esc(i.assignee || '—'), i => i.assignee || ''],
+    ['PRs', i => i.prs.length, i => i.prs.length, 1],
+    ['updated', i => i.updated ? ago(i.updated) : '', i => i.updated || ''],
+  ], issues.filter(i => i.type === 'started'), 3);
+
+  // ---- slack, by channel (within focus)
+  const ch = {};
+  msgs.forEach(m => { const c = ch[m.channel] ??= {name: m.channel, total: 0}; c.total++; c[m.type] = (c[m.type] || 0) + 1; });
+  if (!msgs.length) $('slack').innerHTML = '<p class="sub">No Slack messages for this view.</p>';
+  else { $('slack').replaceChildren(); const st = document.createElement('table'); $('slack').append(st);
+    table(st, [['channel', c => esc(c.name), c => c.name], ['messages', c => c.total, c => c.total, 1],
+      ['human / agent / bot', c => bar(c), c => (c.human || 0) / c.total], ['human share', c => pct(c.human || 0, c.total), c => (c.human || 0) / c.total, 1]],
+      Object.values(ch), 1); }
+
+  // ---- linear charts
+  const STATES = [['backlog', '#4b5563'], ['unstarted', '#7a8aa0'], ['started', '#338ced'], ['completed', '#00a888'], ['canceled', '#3a3a40']];
+  lineChart($('linLine'), $('linLineLegend'), [
+    ['created', '#338ced', daily(issues.map(i => i.created))],
+    ['done', '#00a888', daily(issues.filter(i => i.completed_at).map(i => i.completed_at))]]);
+  const lp = d3.groups(issues, i => i.linear_project || 'no Linear project').map(([name, xs]) => {
+    const segs = STATES.map(([t]) => xs.filter(i => i.type === t).length);
+    return {key: name, label: name, total: xs.length, segs};
+  }).sort((a, b) => b.total - a.total);
+  hbars($('linStatus'), $('linStatusLegend'), STATES, lp, 'abs');
+  const AGE = [['< 1 day', '#6b4a1a'], ['1–3 days', '#93621f'], ['3–7 days', '#c07f22'], ['1–2 weeks', '#f0a63a'], ['> 2 weeks', '#ffc56b']];
+  const ageBin = i => { const dd = (Date.now() - new Date(i.started_at || i.updated || i.created)) / DAY; return dd < 1 ? 0 : dd < 3 ? 1 : dd < 7 ? 2 : dd < 14 ? 3 : 4; };
+  const wip = issues.filter(i => i.type === 'started');
+  const la = d3.groups(wip, i => i.linear_project || 'no Linear project').map(([name, xs]) => {
+    const segs = [0, 0, 0, 0, 0]; xs.forEach(i => segs[ageBin(i)]++); return {key: name, label: name, total: xs.length, segs};
+  }).sort((a, b) => b.segs[4] - a.segs[4] || b.total - a.total);
+  hbars($('linAge'), $('linAgeLegend'), AGE, la, 'abs');
+  const mv = d.lin_moves || {}, mvT = (mv.people || 0) + (mv.integrations || 0);
+  $('linNote').innerHTML = `<b>${pct(mv.integrations || 0, mvT)}</b> of ticket moves were made by integrations, not people · ` +
+    `<b>${doneNoPR}</b> of ${byType.completed || 0} done issues have no PR · <b>${wip.filter(i => ageBin(i) === 4).length}</b> in progress for over 2 weeks`;
+  toggle($('linToggle'), $('linear'));
+
+  // ---- slack charts
+  chordChart($('chord'), $('chordLegend'), msgs);
+  const chDaily = d3.groups(msgs.filter(m => m.type === 'human'), m => m.channel).map(([label, xs]) => ({label, n: xs.length, vals: daily(xs.map(m => m.ts))}))
+    .sort((a, b) => b.n - a.n).slice(0, 18);
+  heatmap($('heat'), chDaily);
+  const hm = msgs.filter(m => m.type === 'human');
+  $('slackNote').innerHTML = `<b>${hm.length}</b> human messages from <b>${new Set(hm.map(m => m.actor)).size}</b> people in <b>${new Set(hm.map(m => m.channel)).size}</b> channels ` +
+    `<span class="sub">(bots and agents left out: ${msgs.length - hm.length})</span> · ` +
+    `<b>${pct(hm.filter(m => m.project).length, hm.length)}</b> tied to a repo`;
+  toggle($('slackToggle'), $('slack'));
+
+  // ---- feed
+  table($('feed'), [
+    ['when', e => ago(e[0]) + ' ago', e => e[0]],
+    ['project', e => esc(proj(e[7])), e => proj(e[7])],
+    ['source', e => e[1], e => e[1]],
+    ['what', e => e[2].replace('_', ' '), e => e[2]],
+    ['who', e => `<span class="${e[4]}">${esc(e[3])}</span>`, e => e[4] + e[3]],
+    ['ref', e => esc(e[5]), e => e[5]],
+    ['', e => `<span class="sub">${esc(e[6])}</span>`],
+  ], feed, 0);
+}
+
+// Where each person's work shows up. Not filtered by project: this is the team's working mode.
+function renderPeople(d) {
+  const S = [['Linear actions', '#338ced'], ['PRs opened', '#e76624'], ['reviews of others\' PRs', '#00a888'],
+             ['commits straight to main', '#d28e05'], ['commits on branches, no PR yet', '#e24d8b']];
+  const g = (p, k) => p[k] || 0;
+  const rows = d.people.map(p => {
+    const segs = [g(p,'linear'), g(p,'prs'), g(p,'reviews'), g(p,'direct'), g(p,'branch')];
+    return {key: p.name, label: p.name, total: segs.reduce((a, b) => a + b, 0), segs, p};
+  }).filter(r => r.segs[1] + r.segs[3] + r.segs[4] > 0)  // only people who opened a PR or pushed a commit
+    .sort((a, b) => a.segs[0] / a.total - b.segs[0] / b.total || b.total - a.total);
+  const outside = rows.filter(r => r.segs[0] / r.total < 0.02);  // Linear is under 2% of what they do
+  const codeOutside = outside.reduce((s, r) => s + r.segs[3] + r.segs[4], 0);
+  $('peopleNote').innerHTML = (focus ? `<span class="warn">All projects</span> (this section doesn't filter by project). ` : '') + (!d.sources.includes('linear') ? '' : `<b>${outside.length} of ${rows.length} people barely use Linear</b>: ${outside.map(r => esc(first(r.label))).join(', ')}. ` +
+    `${codeOutside} of their commits skipped both PR and ticket. People with only Slack activity are not shown.`);
+  hbars($('peopleChart'), $('peopleLegend'), S, rows, 'share');
+  const pt = $('people'); toggle($('peopleToggle'), pt);
+  table(pt, [
+    ['person', r => esc(r.label), r => r.label],
+    ['Linear actions', r => r.segs[0], r => r.segs[0], 1],
+    ['issues assigned', r => g(r.p, 'assigned'), r => g(r.p, 'assigned'), 1],
+    ['PRs', r => r.segs[1], r => r.segs[1], 1],
+    ['PRs naming an issue', r => pct(g(r.p, 'prs_linear'), r.segs[1]), r => r.segs[1] ? g(r.p, 'prs_linear') / r.segs[1] : -1, 1],
+    ['agent-authored PRs', r => pct(g(r.p, 'agent_prs'), r.segs[1]), r => r.segs[1] ? g(r.p, 'agent_prs') / r.segs[1] : -1, 1],
+    ['reviews given', r => r.segs[2], r => r.segs[2], 1],
+    ['direct commits', r => r.segs[3], r => r.segs[3], 1],
+    ['branch commits', r => r.segs[4], r => r.segs[4], 1],
+    ['Slack', r => g(r.p, 'slack'), r => g(r.p, 'slack'), 1],
+    ['Slack tied to a project', r => pct(g(r.p, 'slack_linked'), g(r.p, 'slack')), r => g(r.p, 'slack') ? g(r.p, 'slack_linked') / g(r.p, 'slack') : -1, 1],
+  ], rows, 1, false);
+}
+
+function renderProjects(d) {
+  const P = {};
+  const get = name => P[proj(name)] ??= {name: proj(name), prs: 0, merged: 0, nobody: 0, agent: 0, started: 0, done: 0,
+    issues: 0, msgs: 0, human: 0, agentMsg: 0, bot: 0, streams: {}, people: {}, last: ''};
+  const touch = (x, ts) => { if (ts > x.last) x.last = ts; };
+  d.prs.forEach(p => { const x = get(p.project); x.prs++; if (p.author_type === 'agent') x.agent++;
+    if (p.inWindow) { x.merged++; if (!p.human_review && p.checks !== 'SUCCESS') x.nobody++; }
+    touch(x, p.updated || p.opened); });
+  d.issues.forEach(i => { const x = get(i.project); x.issues++; if (i.type === 'started') x.started++; if (i.type === 'completed') x.done++;
+    if (i.assignee) x.people[i.assignee] = (x.people[i.assignee] || 0) + 1; touch(x, i.updated || i.created); });
+  d.msgs.forEach(m => { const x = get(m.project); x.msgs++;
+    if (m.type === 'human') { x.human++; x.people[m.actor] = (x.people[m.actor] || 0) + 1; }
+    else if (m.type === 'agent') x.agentMsg++; else x.bot++;
+    x.streams[m.channel] = (x.streams[m.channel] || 0) + 1; touch(x, m.ts); });
+  Object.values(P).forEach(x => x._sel = x.name === focus);
+
+  // ---- cards: one small chart per project (daily merged PRs, colored by review/CI box)
+  const box = p => p.human_review ? (p.checks === 'SUCCESS' ? 0 : 1) : (p.checks === 'SUCCESS' ? 2 : 3);
+  Object.keys(d.repo_project).forEach(r => get(r));  // every active repo is a project, even with no PRs
+  Object.values(P).forEach(x => { x.cols = Array.from({length: W.n}, () => [0, 0, 0, 0]); x.boxes = [0, 0, 0, 0];
+    x.direct = 0; x.branch = 0; x.ccols = Array.from({length: W.n}, () => [0, 0]); });
+  d.prs.filter(p => p.inWindow).forEach(p => { const x = P[proj(p.project)], i = Math.floor((new Date(p.merged) - W.start) / DAY);
+    x.boxes[box(p)]++; if (i >= 0 && i < W.n) x.cols[i][box(p)]++; });
+  [[d.direct_list, 'direct', 0], [d.branch_list || [], 'branch', 1]].forEach(([list, key, k]) => list.forEach(c => {
+    const x = get(d.repo_project[c[1]]), i = Math.floor((new Date(c[0]) - W.start) / DAY);
+    x[key]++; if (i >= 0 && i < W.n) x.ccols[i][k]++; x.people[c[2]] = (x.people[c[2]] || 0) + 1; touch(x, c[0]); }));
+  Object.values(P).forEach(x => x.code = {});
+  const isPerson = (name, type) => name && name !== 'ghost' && type !== 'bot' && !/bot\b|\[bot\]/i.test(name);  // bots are not people
+  (d.commit_list || []).forEach(c => { const x = P[c[1]]; if (x && isPerson(c[2], c[3])) x.code[c[2]] = (x.code[c[2]] || 0) + 1; });
+  d.prs.forEach(p => { const x = P[p.repo]; if (x && isPerson(p.author_person, p.author_type)) x.code[p.author_person] = (x.code[p.author_person] || 0) + 1; });
+  const linearOf = x => (d.repo_linear || {})[x.name];
+  const lastCommit = x => (d.repo_last_commit || {})[x.name] || '';
+  const colors = BOX.map(b => b[1]);
+  $('projLegend').innerHTML = BOX.map(([n, c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('') +
+    '<span class="sub">· bars = PRs merged per day, last 30 days</span>';
+  const cards = Object.values(P).filter(x => x.name === NONE || x.name in d.repo_project).sort((a, b) => (a.name === NONE) - (b.name === NONE) || (lastCommit(b) > lastCommit(a) ? 1 : lastCommit(b) < lastCommit(a) ? -1 : 0));
+  $('projCards').innerHTML = cards.map((x, j) => `
+    <div class="pcard${x._sel ? ' sel' : ''}${x.name === NONE ? ' none' : ''}" data-j="${j}">
+      <div class="ph"><b>${x.name === NONE ? esc(x.name) : `<a class="repo" href="${D.config.web}/${D.org}/${encodeURIComponent(x.name)}" target="_blank" rel="noopener" title="Open on GitHub">${esc(x.name)} ↗</a>`}</b><span class="sub">${lastCommit(x) ? 'last commit ' + ago(lastCommit(x)) + ' ago' : ''}</span></div>
+      <div class="sub" style="font-size:12px;margin-top:-6px">${x.name === NONE ? 'Slack not tied to any repo' : linearOf(x) ? `Linear: ${esc(linearOf(x))}` : '<span class="lin" style="color:var(--warn)">no Linear</span>'}${x.merged ? ` · ${x.merged} merged` : ''}</div>
+      <div class="pm">
+        <span class="${x.nobody ? 'bad' : ''}"><b>${pct(x.nobody, x.merged)}</b>no review/CI<small>${x.nobody} of ${x.merged}</small></span>
+        <span><b>${pct(x.agent, x.prs)}</b>agent PRs<small>${x.agent} of ${x.prs}</small></span>
+        ${x.issues ? `<span><b>${pct(x.done, x.issues)}</b>issues done<small>${x.done} of ${x.issues}</small></span>`
+                   : `<span><b>${x.direct + x.branch}</b>commits<small>${x.direct} main · ${x.branch} branch</small></span>`}
+        <span><b>${pct(x.human, x.msgs)}</b>Slack: people<small>${x.msgs} msgs</small></span>
+      </div>
+      ${x.merged ? columns(x.cols, colors) + `<div class="share">${x.boxes.map((n, k) => n ? `<i style="flex:${n};background:${colors[k]}" title="${BOX[k][0]}: ${n}"></i>` : '').join('')}</div>`
+                 : x.direct + x.branch ? columns(x.ccols, ['#f0a63a', '#e24d8b'], 'commits') + '<div class="sub" style="font-size:11px">commits per day: <span style="color:#f0a63a">main</span> · <span style="color:#e24d8b">branches</span> (no PRs)</div>'
+                 : '<div class="sub" style="height:56px;display:flex;align-items:center">no code activity</div>'}
+      <div class="pf">${topN(x.code, 6).map(([p, n]) => `<span class="chip" data-person="${esc(p)}" data-repo="${esc(x.name)}" title="${esc(p)}: ${n} commits/PRs — click for history">${esc(first(p))}</span>`).join('')}
+        ${topN(Object.fromEntries(Object.entries(x.people).filter(([p]) => isPerson(p) && !x.code[p])), 4).map(([p]) => `<span class="chip talk" data-person="${esc(p)}" data-repo="${esc(x.name)}" title="${esc(p)}: Slack/Linear only, no code here">${esc(first(p))}</span>`).join('')}
+        ${topN(x.streams, 2).map(([c]) => `<span class="mono">${esc(c)}</span>`).join(' ')}</div>
+    </div>`).join('');
+  $('projCards').querySelectorAll('.chip[data-person]').forEach(c => c.onclick = e => { e.stopPropagation(); openPerson(c.dataset.person, c.dataset.repo); });
+  $('projCards').querySelectorAll('a.repo').forEach(a => a.onclick = e => e.stopPropagation());  // opens GitHub; the rest of the card filters
+  $('projCards').querySelectorAll('.pcard').forEach(el => el.onclick = () => {
+    const x = cards[+el.dataset.j]; focus = focus === x.name ? null : x.name; render(); });
+  toggle($('projToggle'), $('projects'));
+
+  table($('projects'), [
+    ['project', x => x.name === NONE ? `<span class="sub">${NONE}</span>` : `<b>${esc(x.name)}</b>`, x => x.name === NONE ? '' : x.name],
+    ['merged PRs', x => x.merged, x => x.merged, 1],
+    ['no review, no CI', x => x.nobody ? `<span class="bad">${x.nobody}</span> <span class="sub">${pct(x.nobody, x.merged)}</span>` : '0', x => x.nobody, 1],
+    ['agent PRs', x => pct(x.agent, x.prs), x => x.prs ? x.agent / x.prs : -1, 1],
+    ['Linear in progress / done', x => `${x.started} / ${x.done}`, x => x.started, 1],
+    ['Slack', x => x.msgs ? `${x.msgs} ${bar({human: x.human, agent: x.agentMsg, bot: x.bot})}` : '0', x => x.msgs, 1],
+    ['where it\'s discussed', x => topN(x.streams, 4).map(([c, n]) => `<span class="mono">${esc(c)}</span> ${n}`).join(' · '), x => x.msgs],
+    ['people', x => topN(x.people, 4).map(([p]) => esc(first(p))).join(', '), x => Object.keys(x.people).length],
+    ['last activity', x => x.last ? ago(x.last) + ' ago' : '', x => x.last],
+  ], Object.values(P), 1, true, x => { focus = focus === x.name ? null : x.name; render(); });
+}
+</script>
+</main>
+<script>
+document.fonts && document.fonts.load('600 15px Antonio');  // load the console font up front so switching themes doesn't flash
+// Theme: 'mint' (the default), 'console' or 'neon', saved in localStorage so it survives reloads and view changes.
+// Only buttons with data-theme change it (the View switch shares the .themes styling, not this handler).
+const THEMES = ['mint', 'console', 'neon'];
+const setTheme = (t, save = true) => { if (!THEMES.includes(t)) t = 'mint';
+  THEMES.forEach(x => document.body.classList.toggle(x, x === t)); if (save) localStorage.setItem('genchi-theme', t);
+  document.querySelectorAll('[data-theme]').forEach(b => b.classList.toggle('on', b.dataset.theme === t)); };
+setTheme(localStorage.getItem('genchi-theme'), false);
+document.querySelectorAll('[data-theme]').forEach(b => b.onclick = () => setTheme(b.dataset.theme));
+</script>
+<script>document.querySelectorAll('.lc-btn[data-go]').forEach(b => b.onclick = () => document.getElementById(b.dataset.go).scrollIntoView({behavior: 'smooth', block: 'start'}));</script>
+</body>
+</html>
