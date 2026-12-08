@@ -456,7 +456,7 @@ function columns(cols, colors, unit = 'merged', w = 268, h = 44) {
   const max = Math.max(1, ...cols.map(sum)), bw = w / cols.length;
   const day = i => new Date(W.start + i * DAY).toISOString().slice(5, 10);
   return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">` + cols.map((c, i) => {
-    let y = h; return `<g><title>Genchi</title><rect x="${i * bw}" y="0" width="${bw}" height="${h}" fill="transparent"/>` +
+    let y = h; return `<g><title>${day(i)}: ${sum(c)} ${unit}</title><rect x="${i * bw}" y="0" width="${bw}" height="${h}" fill="transparent"/>` +
       c.map((n, k) => { if (!n) return ''; const bh = n / max * (h - 2); y -= bh;
         return `<rect x="${i * bw + 1}" y="${y}" width="${Math.max(1, bw - 2)}" height="${bh}" fill="${colors[k]}"/>`; }).join('') + '</g>';
   }).join('') + `<line x1="0" x2="${w}" y1="${h - .5}" y2="${h - .5}" stroke="#2e2e33"/></svg>`;
@@ -517,7 +517,7 @@ function lineChart(el, legendEl, series, w = 420, h = 160) {
     <text x="28" y="${h - 3}" fill="#8b8f98" font-size="10">${day(0)}</text>
     <text x="${w - 8}" y="${h - 3}" text-anchor="end" fill="#8b8f98" font-size="10">${day(n - 1)}</text>
     ${series.map(([, c, v]) => `<polyline points="${v.map((d, i) => x(i).toFixed(1) + ',' + y(d).toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`).join('')}
-    ${Array.from({length: n}, (_, i) => `<rect x="${x(i) - (w - 36) / n / 2}" y="0" width="${(w - 36) / n}" height="${h - 18}" fill="transparent"><title>Genchi</title></rect>`).join('')}
+    ${Array.from({length: n}, (_, i) => `<rect x="${x(i) - (w - 36) / n / 2}" y="0" width="${(w - 36) / n}" height="${h - 18}" fill="transparent"><title>${day(i)}\n${series.map(s => s[0] + ': ' + s[2][i]).join('\n')}</title></rect>`).join('')}
   </svg>`;
 }
 
@@ -529,7 +529,7 @@ function heatmap(el, rows, color = '#e24d8b', w = 560) {
   el.innerHTML = `<svg viewBox="0 0 ${w} ${rows.length * rh + 16}" width="100%">` + rows.map((r, j) =>
     `<text x="${lab - 6}" y="${j * rh + 11}" text-anchor="end" fill="#ececec" font-size="10">${esc(short(r.label, 19))}</text>` +
     r.vals.map((v, i) => `<rect x="${lab + i * cw + .5}" y="${j * rh + 1}" width="${cw - 1}" height="${rh - 2}" rx="2"
-      fill="${v ? color : '#ffffff'}" fill-opacity="${v ? .18 + .82 * Math.sqrt(v / max) : .04}"><title>Genchi</title></rect>`).join('')).join('') +
+      fill="${v ? color : '#ffffff'}" fill-opacity="${v ? .18 + .82 * Math.sqrt(v / max) : .04}"><title>${esc(r.label)} · ${day(i)}: ${v}</title></rect>`).join('')).join('') +
     `<text x="${lab}" y="${rows.length * rh + 12}" fill="#8b8f98" font-size="10">${day(0)}</text>
      <text x="${w}" y="${rows.length * rh + 12}" text-anchor="end" fill="#8b8f98" font-size="10">${day(n - 1)}</text></svg>`;
 }
